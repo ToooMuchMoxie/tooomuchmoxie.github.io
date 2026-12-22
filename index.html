@@ -106,7 +106,8 @@
   .navlinks a { color:var(--text); text-decoration:none; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; }
   .navlinks a:hover { color:var(--gold2); }
   main { max-width:1080px; margin:0 auto; padding:0 20px 60px; }
-  .hero { position:relative; margin:0 -20px; min-height:88vh; display:flex; align-items:center; background:url("assets/img/hero.jpg") center 30%/cover no-repeat; background-image:image-set(url("assets/img/hero.webp") type("image/webp"), url("assets/img/hero.jpg") type("image/jpeg")); border-bottom:3px solid var(--gold); }
+  .hero { position:relative; margin:0 -20px; min-height:88vh; display:flex; align-items:center; border-bottom:3px solid var(--gold); }
+  .hero::before { content:""; position:absolute; inset:0; background:url("assets/img/hero.jpg") center 30%/cover no-repeat; background-image:image-set(url("assets/img/hero.webp") type("image/webp"), url("assets/img/hero.jpg") type("image/jpeg")); transition:opacity 1.2s ease; }
   .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(8,7,5,.93) 22%, rgba(8,7,5,.55) 55%, rgba(8,7,5,.08) 100%); }
   .hero-inner { position:relative; z-index:2; padding:64px 20px; max-width:640px; }
   .kicker { color:var(--gold2); letter-spacing:4px; font-size:12px; text-transform:uppercase; margin-bottom:14px; }
@@ -217,9 +218,63 @@
   .js .reveal.in { opacity:1; transform:none; }
   @media (max-width:760px){ .navlinks { flex-wrap:nowrap; overflow-x:auto; width:100%; scrollbar-width:none; -webkit-overflow-scrolling:touch; } .navlinks::-webkit-scrollbar { display:none; } .navlinks a { white-space:nowrap; } }
   @media (prefers-reduced-motion: reduce){ .js .reveal { opacity:1; transform:none; transition:none; } .toast, .yt .play { transition:none; } }
+  /* ===== 3D experience ===== */
+  #gl { position:fixed; inset:0; width:100vw; height:100vh; z-index:-1; pointer-events:none; opacity:0; transition:opacity 1.4s ease; }
+  .has3d #gl { opacity:1; }
+  .has3d .hero::before { opacity:0; }
+  .has3d .hero::after { background:linear-gradient(90deg, rgba(8,7,5,.72) 0%, rgba(8,7,5,.28) 45%, rgba(8,7,5,0) 66%); }
+  @media (max-width:760px){
+    .has3d .hero { align-items:flex-end; min-height:92vh; }
+    .has3d .hero-inner { padding-top:44vh; }
+    .has3d .hero::after { background:linear-gradient(0deg, rgba(8,7,5,.88) 32%, rgba(8,7,5,0) 72%); }
+  }
+  /* Film grain */
+  body::after { content:""; position:fixed; inset:0; z-index:5; pointer-events:none; opacity:.06; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* Headline: letters rise in */
+  .hero h1 { perspective:600px; }
+  .hero h1 .ch { display:inline-block; animation:rise 1s cubic-bezier(.2,.7,.1,1) both; animation-delay:calc(var(--i) * 45ms + 150ms); transform-origin:50% 100%; }
+  @keyframes rise { from { opacity:0; transform:translateY(.45em) rotateX(-70deg); } to { opacity:1; transform:none; } }
+  /* The show band (photo moves here when the 3D hero is on) */
+  .show-band { display:none; background:url("assets/img/hero.jpg") center 30%/cover no-repeat; background-image:image-set(url("assets/img/hero.webp") type("image/webp"), url("assets/img/hero.jpg") type("image/jpeg")); justify-content:flex-start; text-align:left; min-height:420px; }
+  .show-band::after { background:linear-gradient(90deg, rgba(8,7,5,.9) 25%, rgba(8,7,5,.15) 75%); }
+  .show-band .bb-in { max-width:560px; }
+  .has3d .show-band { display:flex; }
+  /* Album shelf: sleeves you can tilt, with the record sliding out */
+  .shelf { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:26px; margin:8px 0 42px; perspective:1100px; }
+  .sleeve { display:block; text-decoration:none; color:inherit; }
+  .sl { position:relative; display:block; aspect-ratio:1; transform-style:preserve-3d; transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,-12deg)); transition:transform .5s cubic-bezier(.2,.7,.1,1); }
+  .disc { position:absolute; inset:4%; border-radius:50%; background:repeating-radial-gradient(circle at 50% 50%, #1d1913 0 1.5px, #0b0a08 1.5px 3.5px); box-shadow:0 0 0 1px #2c2619 inset, 0 20px 40px rgba(0,0,0,.5); transform:translateZ(-2px); transition:transform .6s cubic-bezier(.2,.7,.1,1); }
+  .disc::after { content:""; position:absolute; inset:35%; border-radius:50%; background:radial-gradient(circle, #0c0b09 0 9%, var(--gold) 10% 100%); }
+  .cover { position:absolute; inset:0; display:flex; flex-direction:column; padding:16px; border:1px solid var(--line); box-shadow:0 30px 50px rgba(0,0,0,.55); transform:translateZ(1px); overflow:hidden; }
+  .cover::after { content:""; position:absolute; inset:0; background:radial-gradient(circle at var(--mx,30%) var(--my,20%), rgba(255,236,190,.22), rgba(255,236,190,0) 45%); pointer-events:none; }
+  .cover small { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--gold2); margin-bottom:auto; font-weight:600; }
+  .cover b { font-family:var(--serif); font-size:clamp(20px, 2.3vw, 30px); line-height:1.02; color:#fff; font-weight:700; }
+  .cover i { font-style:normal; font-size:12px; color:var(--muted); margin-top:6px; }
+  .sleeve:hover .disc, .sleeve:focus-visible .disc { transform:translateX(34%) translateZ(-2px) rotate(50deg); }
+  .sleeve:focus-visible { outline:none; }
+  .sleeve:focus-visible .cover { outline:2px solid var(--gold2); outline-offset:3px; }
+  .c1 { background:radial-gradient(circle at 75% 25%, #4a3814, #0c0b09 68%); border-color:var(--gold); }
+  .c1 b { color:var(--gold); font-size:clamp(24px, 2.8vw, 36px); }
+  .c2 { background:#0c0b09; }
+  .c2 b { text-transform:uppercase; letter-spacing:1px; font-size:clamp(26px, 3vw, 40px); }
+  .c3 { background:linear-gradient(170deg, #e8c766, #a67c44); border-color:#8a6d14; }
+  .c3::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg, rgba(20,16,10,.12) 0 2px, rgba(20,16,10,0) 2px 5px); }
+  .c3 small, .c3 b, .c3 i { color:#14100a; position:relative; }
+  .c4 { background:linear-gradient(160deg, #1e1a15 30%, #5a4520); }
+  @media (max-width:760px){
+    .shelf { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:18px; padding:6px 4px 18px; margin-left:-4px; scrollbar-width:none; }
+    .shelf::-webkit-scrollbar { display:none; }
+    .sleeve { flex:0 0 62%; scroll-snap-align:start; }
+  }
+  /* Live countdown to the next drop */
+  .nextdrop { margin:6px 0 18px; font-size:14px; color:var(--muted); }
+  .nextdrop b { color:var(--gold2); font-family:var(--serif); font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  @media (prefers-reduced-motion: reduce){ .hero h1 .ch { animation:none; } .sl, .disc { transition:none; } }
 </style>
 </head>
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
 <a class="skip" href="#watch">Skip to the show</a>
 <header>
   <nav aria-label="Main">
@@ -239,7 +294,7 @@
   <div class="hero">
     <div class="hero-inner">
       <div class="kicker">The Podcast · The Music · The Movement</div>
-      <h1>TOOO MUCH <span class="goldline">MOXIE</span></h1>
+      <h1 aria-label="Tooo Much Moxie"><span aria-hidden="true"><span class="ch" style="--i:0">T</span><span class="ch" style="--i:1">O</span><span class="ch" style="--i:2">O</span><span class="ch" style="--i:3">O</span> <span class="ch" style="--i:5">M</span><span class="ch" style="--i:6">U</span><span class="ch" style="--i:7">C</span><span class="ch" style="--i:8">H</span> <span class="goldline"><span class="ch" style="--i:9">M</span><span class="ch" style="--i:10">O</span><span class="ch" style="--i:11">X</span><span class="ch" style="--i:12">I</span><span class="ch" style="--i:13">E</span></span></span></h1>
       <p>The podcast that says what others won&rsquo;t, and the music that proves it. Watch the show, buy the albums direct from the artist, and be here when The Black Messiah arrives.</p>
       <div class="cta">
         <a class="btn gold" href="#watch">Watch the Show</a>
@@ -259,6 +314,14 @@
     <div><b data-count="3">3</b><span>Albums, direct from the artist</span></div>
     <div><b data-count="7">7</b><span>Music videos</span></div>
     <div><b data-count="8">8</b><span>Apps &amp; games shipped</span></div>
+  </div>
+
+<div class="breakband show-band">
+    <div class="bb-in">
+      <div class="bb-k">The Podcast</div>
+      <div class="bb-t">SAYS WHAT OTHERS WON&rsquo;T.</div>
+      <p class="bb-s">Full episodes, music videos and Moxie Mae&rsquo;s receipts. Press play.</p>
+    </div>
   </div>
 
 <section id="watch">
@@ -389,13 +452,19 @@
 
 <section id="music">
     <h2>Listen / Buy — Direct From the Artist</h2>
-    <div class="trilogy reveal">
+    <div class="shelf reveal" aria-label="The albums">
+      <a class="sleeve" href="#trilogy"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c1"><small>All three albums</small><b>The Trilogy</b><i>49 tracks &middot; $25</i></span></span></a>
+      <a class="sleeve" href="#album-1"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c2"><small>2024 &middot; 14 tracks</small><b>FBA Only</b><i>Black and Unapologetic</i></span></span></a>
+      <a class="sleeve" href="#album-2"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c3"><small>2025 &middot; 17 tracks</small><b>Too Much For TV</b><i>Home of Chains in the Constitution</i></span></span></a>
+      <a class="sleeve" href="#album-3"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c4"><small>2026 &middot; 18 tracks</small><b>Too Much Is Enough</b><i>Home of Good Morning Black America</i></span></span></a>
+    </div>
+    <div class="trilogy reveal" id="trilogy">
       <h3>THE TRILOGY</h3>
       <p>All three albums. All 49 tracks. One download, direct from Tooo Much Moxie — no middleman, and your purchase puts you on the Founding Listeners list.</p>
       <a class="btn gold" href="https://moxietide.gumroad.com/l/rmlavm" target="_blank" rel="noopener">Get the Trilogy — $25</a>
     </div>
     
-    <article class="album reveal">
+    <article class="album reveal" id="album-1">
       <div class="album-head">
         <div>
           <h3>FBA Only: Black and Unapologetic</h3>
@@ -410,7 +479,7 @@
       <div class="songs"><div class="song"><span class="song-name">Intro: Running the Game</span><a class="buy" href="https://moxietide.gumroad.com/l/chmlun" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Freedom State of Mind</span><a class="buy" href="https://moxietide.gumroad.com/l/iazepw" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Snitching and Telling</span><a class="buy" href="https://moxietide.gumroad.com/l/sofdlr" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Voices of Liberation (Remastered)</span><a class="buy" href="https://moxietide.gumroad.com/l/zakzm" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Build the Future</span><a class="buy" href="https://moxietide.gumroad.com/l/nusvqm" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Do It For The Culture</span><a class="buy" href="https://moxietide.gumroad.com/l/liavbh" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">FBA Only Black and Unapologetic</span><a class="buy" href="https://moxietide.gumroad.com/l/emrfoq" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">The Night Before Christmas FBA Vibe</span><a class="buy" href="https://moxietide.gumroad.com/l/xjhgs" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Chariots of Freedom</span><a class="buy" href="https://moxietide.gumroad.com/l/lvhbvi" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Squared and Bougie</span><a class="buy" href="https://moxietide.gumroad.com/l/ztyivr" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Reparations Anthem</span><a class="buy" href="https://moxietide.gumroad.com/l/wtmwrf" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Built This City</span><a class="buy" href="https://moxietide.gumroad.com/l/lhqstp" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Soil Born Royalty</span><a class="buy" href="https://moxietide.gumroad.com/l/axlkr" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Forgotten Founders</span><a class="buy" href="https://moxietide.gumroad.com/l/kcpdmu" target="_blank" rel="noopener">Buy $1.29</a></div></div>
     </article>
 
-    <article class="album reveal">
+    <article class="album reveal" id="album-2">
       <div class="album-head">
         <div>
           <h3>Too Much For TV</h3>
@@ -425,7 +494,7 @@
       <div class="songs"><div class="song"><span class="song-name">Chains in the Constitution <span class="fav">Fan Favorite</span></span><a class="buy" href="https://moxietide.gumroad.com/l/imkqge" target="_blank" rel="noopener">Buy $1.49</a></div><div class="song"><span class="song-name">Still We Rise <span class="fav">Fan Favorite</span></span><a class="buy" href="https://moxietide.gumroad.com/l/aoqjkt" target="_blank" rel="noopener">Buy $1.49</a></div><div class="song"><span class="song-name">Oscarville <span class="fav">Fan Favorite</span></span><a class="buy" href="https://moxietide.gumroad.com/l/rdewj" target="_blank" rel="noopener">Buy $1.49</a></div><div class="song"><span class="song-name">Intro: Hood Scholar</span><a class="buy" href="https://moxietide.gumroad.com/l/cnjhs" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Graduated Gladiators</span><a class="buy" href="https://moxietide.gumroad.com/l/fqyuee" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Too Much</span><a class="buy" href="https://moxietide.gumroad.com/l/mrmtg" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Flames Hit</span><a class="buy" href="https://moxietide.gumroad.com/l/nnizm" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Against All Odds</span><a class="buy" href="https://moxietide.gumroad.com/l/kakqr" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Ashes and Silence</span><a class="buy" href="https://moxietide.gumroad.com/l/szxjct" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Bold in the Code</span><a class="buy" href="https://moxietide.gumroad.com/l/gzyhf" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Pan-Black American</span><a class="buy" href="https://moxietide.gumroad.com/l/gibxf" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Banned Blocked and Blessed</span><a class="buy" href="https://moxietide.gumroad.com/l/dtivdq" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Bloodline Billionaire</span><a class="buy" href="https://moxietide.gumroad.com/l/cxyqnb" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Master&#x27;s Voice</span><a class="buy" href="https://moxietide.gumroad.com/l/huqqv" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Too Much For TV</span><a class="buy" href="https://moxietide.gumroad.com/l/bcpnqy" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Crypto Crossroads</span><a class="buy" href="https://moxietide.gumroad.com/l/tzwntn" target="_blank" rel="noopener">Buy $1.29</a></div><div class="song"><span class="song-name">Back to Dad (Remix)</span><a class="buy" href="https://moxietide.gumroad.com/l/zhlhpu" target="_blank" rel="noopener">Buy $1.29</a></div></div>
     </article>
 
-    <article class="album reveal">
+    <article class="album reveal" id="album-3">
       <div class="album-head">
         <div>
           <h3>Too Much Is Enough — The Album</h3>
@@ -448,6 +517,7 @@
     <div class="messiah reveal">
       <p class="pitch">An awakening, not a person.</p>
       <p>Nine tracks. A bloodline wakes up, looks in the mirror, and finds the kingdom was in the people all along. &ldquo;Kingdom in the People&rdquo; is the thesis — the rest is the journey there.</p>
+      <p class="nextdrop" data-nextdrop aria-live="off"></p>
       <div class="countdowns">
         <div class="cd"><div class="cd-label">Single 1</div><div class="cd-title">Bloodline Awakening</div><div class="cd-days" data-countdown="2027-01-15T00:00:00-08:00">—</div><div class="cd-date">Fri, Jan 15, 2027</div></div>
         <div class="cd"><div class="cd-label">Single 2</div><div class="cd-title">Kingdom in the People</div><div class="cd-days" data-countdown="2027-02-12T00:00:00-08:00">—</div><div class="cd-date">Fri, Feb 12, 2027</div></div>
@@ -495,17 +565,45 @@
 </footer>
 <script>
 function updateCountdowns() {
-  var now = new Date();
+  var now = new Date(), next = null;
   document.querySelectorAll("[data-countdown]").forEach(function (el) {
     var target = new Date(el.getAttribute("data-countdown"));
     var diff = target - now;
     if (diff <= 0) { el.textContent = "OUT NOW"; return; }
     var days = Math.floor(diff / 86400000);
     el.textContent = days + (days === 1 ? " day" : " days");
+    if (!next || diff < next.diff) next = { diff: diff, title: el.parentNode.querySelector(".cd-title").textContent };
   });
+  var line = document.querySelector("[data-nextdrop]");
+  if (line) {
+    if (!next) { line.textContent = ""; return; }
+    var s = Math.floor(next.diff / 1000), d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    line.innerHTML = "";
+    line.appendChild(document.createTextNode("Next drop: " + next.title + " in "));
+    var b = document.createElement("b");
+    b.textContent = d + "d " + p(hh) + "h " + p(mm) + "m " + p(ss) + "s";
+    line.appendChild(b);
+  }
 }
 updateCountdowns();
-setInterval(updateCountdowns, 3600000);
+setInterval(updateCountdowns, 1000);
+
+// Album sleeves tilt toward the pointer
+document.querySelectorAll(".sleeve").forEach(function (a) {
+  var sl = a.querySelector(".sl");
+  a.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse") return;
+    var r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    sl.style.setProperty("--ry", ((x - 0.5) * 26 - 4) + "deg");
+    sl.style.setProperty("--rx", ((0.5 - y) * 18) + "deg");
+    sl.style.setProperty("--mx", (x * 100) + "%");
+    sl.style.setProperty("--my", (y * 100) + "%");
+  });
+  a.addEventListener("pointerleave", function () {
+    ["--ry", "--rx", "--mx", "--my"].forEach(function (k) { sl.style.removeProperty(k); });
+  });
+});
 </script>
 <script>
 document.documentElement.classList.add("js");
@@ -579,6 +677,29 @@ document.documentElement.classList.add("js");
     });
   });
 })();
+</script>
+<script type="module">
+{
+  const c = document.getElementById("gl");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const save = navigator.connection && navigator.connection.saveData;
+  let ok = false;
+  try {
+    const t = document.createElement("canvas");
+    const g = t.getContext("webgl2") || t.getContext("webgl");
+    ok = !!g;
+    if (g) { const x = g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }
+  } catch (e) { ok = false; }
+  if (c && ok && !reduce && !save) {
+    const go = () => (document.fonts ? document.fonts.ready : Promise.resolve())
+      .then(() => import("./assets/js/scene.js"))
+      .then((m) => m.start(c, { onReady: () => document.documentElement.classList.add("has3d") }))
+      .catch(() => { document.documentElement.classList.remove("has3d"); c.remove(); });
+    if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 250);
+  } else if (c) {
+    c.remove();
+  }
+}
 </script>
 </body>
 </html>
