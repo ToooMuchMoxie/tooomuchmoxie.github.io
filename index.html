@@ -346,6 +346,21 @@
   /* Things that are black by nature (record sleeves, book spines, video frames, the Messiah panel) keep their night colors */
   [data-theme=day] .messiah, [data-theme=day] .cover, [data-theme=day] .spine, [data-theme=day] .yt { --text:#f2ead8; --muted:#b8ab90; --gold2:#e8c766; --goldt:#c9a227; --head:#fff; --line:#2c2619; }
 
+  /* Real covers. If an image can't load it removes itself and the designed cover shows. */
+  .cover .art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
+  .cover:has(.art) > :not(.art) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .cover .trio { display:block; background:#0c0b09; }
+  .cover .trio img { position:absolute; width:62%; height:62%; object-fit:cover; border:1px solid rgba(232,199,102,.5); box-shadow:0 10px 24px rgba(0,0,0,.55); }
+  .cover .trio img:nth-child(1) { left:6%; top:6%; transform:rotate(-6deg); }
+  .cover .trio img:nth-child(2) { left:19%; top:19%; transform:rotate(2deg); }
+  .cover .trio img:nth-child(3) { left:32%; top:32%; transform:rotate(7deg); }
+  .book .spine:has(.art) { aspect-ratio:auto; padding:0; background:none; border:0; box-shadow:none; align-items:flex-start; }
+  .book .spine:has(.art) b { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .book .spine .art { display:block; width:100%; height:auto; border:1px solid var(--gold); box-shadow:0 18px 34px rgba(0,0,0,.5); }
+  .apps-art { margin:0 0 22px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#0c0b09; }
+  .apps-art img { display:block; width:100%; height:auto; }
+  .f-kicker { display:block; color:var(--goldt); font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:600; margin-bottom:6px; }
+
   /* Phones and tall screens */
   @media (max-aspect-ratio: 11/10){
     .hero { align-items:flex-end; }
@@ -459,13 +474,15 @@
   <section id="latest" class="door">
     <div class="table-edge" aria-hidden="true"></div>
     <div class="door-head"><h2>Latest Episode</h2><a class="more" href="https://www.youtube.com/channel/UCeSMZ3FCAj6o779u-AHVpQg" target="_blank" rel="noopener">Tooo Much Moxie on YouTube &rarr;</a></div>
+    <!-- latest-episode:start -->
+    <div class="feature reveal" id="newest-episode">
+      <a class="yt" href="https://www.youtube.com/watch?v=7dusVkMTp0c" data-yt="7dusVkMTp0c" data-title="FBA Business: Who Speaks for Us — Full Episode" style="background-image:url('https://i.ytimg.com/vi/7dusVkMTp0c/hqdefault.jpg')" aria-label="Play: FBA Business: Who Speaks for Us — Full Episode"><span class="play" aria-hidden="true"></span></a>
+      <div class="f-body"><span class="f-kicker">Newest full episode</span><h3>FBA Business: Who Speaks for Us &mdash; Full Episode</h3><p>Straight from the channel. This spot moves to each new episode on its own.</p></div>
+    </div>
+    <!-- latest-episode:end -->
     <div class="feature reveal">
       <iframe class="player" src="https://www.youtube.com/embed/videoseries?list=UUeSMZ3FCAj6o779u-AHVpQg" title="The Latest — straight from the channel" allowfullscreen loading="lazy"></iframe>
-      <div class="f-body"><h3>The Latest &mdash; straight from the channel</h3><p>The newest Tooo Much Moxie videos, newest first. This player is fed by the channel itself &mdash; every new upload lands here on its own.</p></div>
-    </div>
-    <div class="feature reveal">
-      <a class="yt" href="https://www.youtube.com/watch?v=7dusVkMTp0c" data-yt="7dusVkMTp0c" data-title="FBA Business: Who Speaks for Us — Full Episode" style="background-image:url('https://i.ytimg.com/vi/7dusVkMTp0c/hqdefault.jpg')" aria-label="Play: FBA Business: Who Speaks for Us — Full Episode"><span class="play" aria-hidden="true"></span></a>
-      <div class="f-body"><h3>FBA Business: Who Speaks for Us &mdash; and What Are We Getting?</h3><p>The full episode. Who represents us, who profits, and what we build next.</p></div>
+      <div class="f-body"><h3>Everything new on the channel</h3><p>Every Tooo Much Moxie upload, newest first: episodes, clips and music videos.</p></div>
     </div>
   </section>
 
@@ -488,10 +505,10 @@
     <div class="table-edge" aria-hidden="true"></div>
     <div class="door-head"><h2>Listen / Buy &mdash; Direct From the Artist</h2></div>
     <div class="shelf reveal" aria-label="The albums">
-      <a class="sleeve" href="#trilogy"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c1"><small>All three albums</small><b>The Trilogy</b><i>49 tracks &middot; $25</i></span></span></a>
-      <a class="sleeve" href="#album-1"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c2"><small>2024 &middot; 14 tracks</small><b>FBA Only</b><i>Black and Unapologetic</i></span></span></a>
-      <a class="sleeve" href="#album-2"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c3"><small>2025 &middot; 17 tracks</small><b>Too Much For TV</b><i>Home of Chains in the Constitution</i></span></span></a>
-      <a class="sleeve" href="#album-3"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c4"><small>2026 &middot; 18 tracks</small><b>Too Much Is Enough</b><i>Home of Good Morning Black America</i></span></span></a>
+      <a class="sleeve" href="#trilogy"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c1"><span class="art trio" aria-hidden="true"><img src="https://i.scdn.co/image/ab67616d0000b2735dc50c7d430c2c5f10a97223" alt="" width="640" height="640" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><img src="https://i.scdn.co/image/ab67616d0000b273dda7a0a352bc1fd99116d46e" alt="" width="640" height="640" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><img src="https://i.scdn.co/image/ab67616d0000b27308172e015ef7988187f7717f" alt="" width="640" height="640" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></span><small>All three albums</small><b>The Trilogy</b><i>49 tracks &middot; $25</i></span></span></a>
+      <a class="sleeve" href="#album-1"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c2"><img class="art" src="https://i.scdn.co/image/ab67616d0000b2735dc50c7d430c2c5f10a97223" alt="" width="640" height="640" loading="lazy" decoding="async" onerror="this.remove()"><small>2024 &middot; 14 tracks</small><b>FBA Only</b><i>Black and Unapologetic</i></span></span></a>
+      <a class="sleeve" href="#album-2"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c3"><img class="art" src="https://i.scdn.co/image/ab67616d0000b273dda7a0a352bc1fd99116d46e" alt="" width="640" height="640" loading="lazy" decoding="async" onerror="this.remove()"><small>2025 &middot; 17 tracks</small><b>Too Much For TV</b><i>Home of Chains in the Constitution</i></span></span></a>
+      <a class="sleeve" href="#album-3"><span class="sl"><span class="disc" aria-hidden="true"></span><span class="cover c4"><img class="art" src="https://i.scdn.co/image/ab67616d0000b27308172e015ef7988187f7717f" alt="" width="640" height="640" loading="lazy" decoding="async" onerror="this.remove()"><small>2026 &middot; 18 tracks</small><b>Too Much Is Enough</b><i>Home of Good Morning Black America</i></span></span></a>
     </div>
     <div class="trilogy reveal" id="trilogy">
       <h3>THE TRILOGY</h3>
@@ -566,11 +583,11 @@
     <div class="door-head"><h2>Books &mdash; The Tooo Much Moxie AI Series</h2><a class="more" href="https://moxietide.gumroad.com" target="_blank" rel="noopener">The full store &rarr;</a></div>
     <div class="books reveal">
       <article class="book">
-        <div class="spine" aria-hidden="true"><b>The Whole Vault</b></div>
+        <div class="spine" aria-hidden="true"><b>The Whole Vault</b><img class="art" src="https://public-files.gumroad.com/uioej6wwulwwefhughvvaw2rd8nv" alt="" loading="lazy" decoding="async" onerror="this.remove()"></div>
         <div><h3>The Whole Vault</h3><p>All 12 books, plus a bonus, in one download.</p><a class="btn gold" href="https://moxietide.gumroad.com/l/rxawck" target="_blank" rel="noopener">Get the Vault</a></div>
       </article>
       <article class="book">
-        <div class="spine" aria-hidden="true"><b>Make Them See Your Value</b></div>
+        <div class="spine" aria-hidden="true"><b>Make Them See Your Value</b><img class="art" src="https://public-files.gumroad.com/lcq0622w1du0s6ctql7qgqmhqug6" alt="" loading="lazy" decoding="async" onerror="this.remove()"></div>
         <div><h3>Make Them See Your Value</h3><p>Book 14 of the Tooo Much Moxie AI Series.</p><a class="btn ghost" href="https://moxietide.gumroad.com/l/byhtsd" target="_blank" rel="noopener">Get Book 14</a></div>
       </article>
     </div>
@@ -581,6 +598,7 @@
     <div class="table-edge" aria-hidden="true"></div>
     <h2>I Build Apps For People</h2>
     <p style="color:var(--muted); font-size:15px; max-width:720px; margin-bottom:20px;">You buy the outcome &mdash; an app your customers can actually use &mdash; not hours of coding. Every build is fixed-price, quoted in writing before we start, with no surprise bills. You own the app, the accounts, and the code. <em>Execution over excuses &mdash; we build our own table.</em></p>
+    <figure class="apps-art reveal"><img src="assets/img/apps-table.svg" alt="A phone, a tablet, a laptop and a second phone standing on a black and gold table" width="1200" height="500" loading="lazy" decoding="async"></figure>
     <div class="apps-grid reveal">
       <div class="appcard"><h3>1 &middot; Simple App</h3><div class="price">$1,500 &ndash; $2,500</div><p>Landing page + one tool, calculator, quiz or form. 3&ndash;5 screens. No login, no payments. Live in 7&ndash;10 days.</p></div>
       <div class="appcard pop"><div class="pop-tag">Most Popular</div><h3>2 &middot; MVP App</h3><div class="price">$3,500 &ndash; $5,000</div><p>Web or mobile-ready app with accounts/login, saved profiles &amp; data, 5&ndash;10 screens, admin view. Most clients land here &mdash; typical quote $4,997.</p></div>
