@@ -1,4 +1,4 @@
-// Tooo Much Moxie: night and day, the motion layer, and the 3D Table.
+// Tooo Much Moxie: night and day, the motion layer, and the record that turns into the Table.
 // Every part is optional. If a library is missing, the page still works as plain HTML.
 (function () {
   var html = document.documentElement;
@@ -139,34 +139,36 @@
 
     var headerH = (document.querySelector("header") || {}).offsetHeight || 56;
     var atTop = scrollY < 40;
-    if (desktop && atTop) {
-      // Desktop: smooth scroll, and the hero holds still while the Table builds.
-      if (window.Lenis) {
-        var lenis = new window.Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true });
-        lenis.on("scroll", ST.update);
-        gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
-        gsap.ticker.lagSmoothing(0);
-        document.addEventListener("click", function (e) {
-          var a = e.target.closest('a[href^="#"]');
-          if (!a) return;
-          var id = a.getAttribute("href");
-          var target = id === "#top" ? 0 : document.querySelector(id);
-          if (target === null) return;
-          e.preventDefault();
-          lenis.scrollTo(target, { offset: -(headerH + 8), duration: 1.2 });
-          if (history.pushState) history.pushState(null, "", id);
-        });
-      }
-      var tl = gsap.timeline({
-        scrollTrigger: { trigger: hero, start: "top top+=" + headerH, end: "+=1400", pin: true, scrub: 1.2, anticipatePin: 1 }
-      });
-      tl.to(state, { p: 1, duration: 1, ease: "none", onUpdate: apply }, 0);
-      if (photo) tl.to(photo, { opacity: 0.22, duration: 0.35, ease: "none" }, 0);
-    } else {
-      // Phones, or a page opened part way down: the Table builds by itself, no pinning.
-      gsap.to(state, { p: 1, duration: 3.4, delay: 0.3, ease: "none", onUpdate: apply });
-      if (photo) gsap.to(photo, { opacity: 0.3, duration: 1.6, delay: 0.3, ease: "expo.out" });
+    if (!atTop) {
+      // Opened part way down the page: show the finished Table, no pinning.
+      scene.jump(1);
+      if (photo) photo.style.opacity = "0.22";
+      return;
     }
+    if (desktop && window.Lenis) {
+      // Desktop: smooth scroll on the same loop.
+      var lenis = new window.Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true });
+      lenis.on("scroll", ST.update);
+      gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+      gsap.ticker.lagSmoothing(0);
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest('a[href^="#"]');
+        if (!a) return;
+        var id = a.getAttribute("href");
+        var target = id === "#top" ? 0 : document.querySelector(id);
+        if (target === null) return;
+        e.preventDefault();
+        lenis.scrollTo(target, { offset: -(headerH + 8), duration: 1.2 });
+        if (history.pushState) history.pushState(null, "", id);
+      });
+    }
+    // The hero holds still while the record turns into the Table. Scroll back and it turns back.
+    if (!desktop) ST.config({ ignoreMobileResize: true });
+    var tl = gsap.timeline({
+      scrollTrigger: { trigger: hero, start: "top top+=" + headerH, end: "+=" + (desktop ? 1400 : 900), pin: true, scrub: desktop ? 1.2 : 0.8, anticipatePin: 1 }
+    });
+    tl.to(state, { p: 1, duration: 1, ease: "none", onUpdate: apply }, 0);
+    if (photo) tl.to(photo, { opacity: 0.22, duration: 0.35, ease: "none" }, 0);
   }
 
   // The 3D loads after the page has painted, and only when the hero is on screen.

@@ -2,13 +2,16 @@
 // Shared by the scene and by the framing check, so both use the same numbers.
 export const FOV = 35;
 export const CAM_Z = 11;
-export const TILT_X = 0.34;   // tip the top toward the visitor
+export const TILT_X = 0.42;   // tip the top toward the visitor, so the record on it shows
 export const TURN_Y = 0.5;    // the head of the table turns away to the right
+// The big gold record you see first: its radius and where it stands, in the same units.
+export const BIG_RECORD = 2.55;
+export const BIG_AT = [0, 0.15, 0];
 export const PARALLAX = { rx: 0.06, ry: 0.12, cam: 0.3 };
 
 // The assembled Table, chairs and record, in the scene's own units.
 // Built in table-scene.js to these sizes.
-export const BOX = { min: [-3.9, -2.05, -2.4], max: [4.35, 3.45, 1.8] }; // includes the floor shadow
+export const BOX = { min: [-3.4, -1.95, -2.4], max: [3.4, 0.45, 1.6] }; // the Table, chairs and seated record
 export const CENTER = BOX.min.map((v, i) => (v + BOX.max[i]) / 2);
 export const RADIUS = Math.hypot(...BOX.max.map((v, i) => (v - BOX.min[i]) / 2));
 
@@ -32,6 +35,6 @@ export function layout(aspect, heightPx, textRight = 0.56, stacked = aspect < 1.
   }
   // RADIUS is a loose sphere around the box; the real pieces fill less of it,
   // so they can be drawn larger. Checked against every vertex in Node.
-  const k = stacked ? 1.28 : 1.34;
+  const k = stacked ? 1.12 : 1.18;
   return { stacked, x, y, s: (r / RADIUS) * k, halfW, halfH };
 }

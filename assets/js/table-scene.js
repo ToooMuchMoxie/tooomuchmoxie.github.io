@@ -1,13 +1,17 @@
-// Tooo Much Moxie: the Table and the gold record, one WebGL scene in the hero.
-// The Table builds itself piece by piece (setProgress 0 to 1), then the gold
-// record lands at the head of the table and keeps spinning. If anything here
-// fails, the page keeps its portrait hero and nothing else changes.
+// Tooo Much Moxie: the gold record that turns into the Table, and back.
+// One WebGL scene in the hero. Scroll moves it (setProgress 0 to 1):
+//   0     the gold record, standing, spinning
+//   0-1   the record breaks into gold dust, and the dust settles into the Table
+//   1     the Table, with a gold record seated on its own platter at the head
+// Scroll back and it all runs in reverse. If anything fails, the page keeps
+// its portrait hero and nothing else changes.
 import * as THREE from './three.module.min.js';
 import { RoomEnvironment } from './RoomEnvironment.js';
 import * as F from './table-fit.js';
 
 const GOLD = new THREE.Color('#d4a72c');
 const WARM = new THREE.Color('#ff9d3c');
+const WHITE_GOLD = new THREE.Color('#fff1c4');
 
 function grooveTexture() {
   // Concentric grooves for the record face, used as a roughness map.
@@ -89,13 +93,13 @@ function makeRecord() {
   const grooves = grooveTexture();
   const face = new THREE.MeshPhysicalMaterial({
     color: GOLD, metalness: 1, roughness: 0.38, roughnessMap: grooves,
-    clearcoat: 0.5, clearcoatRoughness: 0.18,
+    clearcoat: 0.5, clearcoatRoughness: 0.18, transparent: true,
   });
-  const edge = new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.22 });
+  const edge = new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.22, transparent: true });
   // CylinderGeometry groups: 0 side, 1 top cap, 2 bottom cap
   spin.add(new THREE.Mesh(geo, [edge, face, face]));
 
-  const labelMat = new THREE.MeshStandardMaterial({ map: labelTexture(), metalness: 0.25, roughness: 0.55 });
+  const labelMat = new THREE.MeshStandardMaterial({ map: labelTexture(), metalness: 0.25, roughness: 0.55, transparent: true });
   const labelGeo = new THREE.CircleGeometry(0.98, 96);
   const front = new THREE.Mesh(labelGeo, labelMat);
   front.position.z = 0.032;
@@ -103,7 +107,7 @@ function makeRecord() {
   back.position.z = -0.032;
   back.rotation.y = Math.PI;
   spin.add(front, back);
-  return { group, spin };
+  return { group, spin, mats: [face, edge, labelMat] };
 }
 
 function makeDust(count) {
@@ -178,100 +182,176 @@ function shadowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-const easeExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-// Builds the Table to the sizes in table-fit.js. Each piece gets its moment in
-// the build: [start, end] of the scroll, and where it flies in from.
+// The Table at real proportions: 1 unit is 40 cm.
+// 2.4 m long, 1 m wide, 76 cm high, a 4.5 cm top; chairs with a 45 cm seat.
+export const T = { L: 6.0, W: 2.5, H: 1.9, top: 0.11, leg: 0.19, inset: 0.2 };
+
 function makeTable() {
-  const inner = new THREE.Group();
-  const pieces = [];
-  const lacquer = new THREE.MeshPhysicalMaterial({ color: 0x0e0d0b, metalness: 0.2, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.07 });
-  const wood = new THREE.MeshStandardMaterial({ color: 0x15120e, metalness: 0.15, roughness: 0.45 });
-  const gold = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.24 });
-  const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  const rig = new THREE.Group();
+  const lacquer = new THREE.MeshPhysicalMaterial({ color: 0x0e0d0b, metalness: 0.2, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.07, transparent: true });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x17130e, metalness: 0.12, roughness: 0.42, transparent: true });
+  const gold = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.24, transparent: true });
+  const mats = [lacquer, wood, gold];
+  const add = (geo, mat, x, y, z, parent = rig) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const { L, W, H, top, leg, inset } = T;
 
-  function piece(obj, t0, t1, from = [0, 0, 0], rot = [0, 0, 0], grow = 0.6) {
-    obj.userData.home = obj.position.clone();
-    obj.userData.rot = obj.rotation.clone();
-    pieces.push({ obj, t0, t1, from: new THREE.Vector3(...from), rot: new THREE.Vector3(...rot), grow });
-    inner.add(obj);
-    return obj;
-  }
+  // Top, with a gold band on its edge and a thin gold inlay set in from it
+  add(box(L, top, W), lacquer, 0, -top / 2, 0);
+  add(box(L + 0.03, top + 0.012, 0.03), gold, 0, -top / 2, W / 2 + 0.012);
+  add(box(L + 0.03, top + 0.012, 0.03), gold, 0, -top / 2, -W / 2 - 0.012);
+  add(box(0.03, top + 0.012, W + 0.03), gold, L / 2 + 0.012, -top / 2, 0);
+  add(box(0.03, top + 0.012, W + 0.03), gold, -L / 2 - 0.012, -top / 2, 0);
+  const iL = L - 0.5, iW = W - 0.5;
+  [[iL, 0.022, 0, iW / 2], [iL, 0.022, 0, -iW / 2]].forEach(([w, d, x, z]) => add(box(w, 0.006, d), gold, x, 0.003, z));
+  [[iL / 2], [-iL / 2]].forEach(([x]) => add(box(0.022, 0.006, iW), gold, x, 0.003, 0));
 
-  // Soft shadow on the floor
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 4.2),
+  // Frame under the top, and four legs with gold feet
+  add(box(L - 2 * inset - 0.1, 0.25, W - 2 * inset - 0.1), lacquer, 0, -top - 0.125, 0);
+  const lx = L / 2 - inset - leg / 2, lz = W / 2 - inset - leg / 2, legH = H - top;
+  [[-lx, lz], [lx, lz], [-lx, -lz], [lx, -lz]].forEach(([x, z]) => {
+    add(box(leg, legH - 0.06, leg), lacquer, x, -top - (legH - 0.06) / 2, z);
+    add(box(leg + 0.04, 0.06, leg + 0.04), gold, x, -H + 0.03, z);
+  });
+
+  // Three chairs on the far side, tucked in. The near side stays open: a seat for you.
+  const seatY = -H + 1.125, seat = 1.1;
+  [-2.0, 0, 2.0].forEach((x) => {
+    const c = new THREE.Group();
+    c.position.set(x, 0, -W / 2 - 0.3);
+    rig.add(c);
+    add(box(seat, 0.12, seat), wood, 0, seatY - 0.06, 0, c);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => add(box(0.1, 1.125 - 0.12, 0.1), wood, sx * (seat / 2 - 0.07), -H + (1.125 - 0.12) / 2, sz * (seat / 2 - 0.07), c));
+    const backH = 1.125;
+    add(box(seat, backH, 0.1), wood, 0, seatY + backH / 2, -seat / 2 + 0.05, c);
+    add(box(seat + 0.04, 0.06, 0.14), gold, 0, seatY + backH + 0.03, -seat / 2 + 0.05, c);
+  });
+
+  // The head of the table: a gold platter on a low plinth, with the record seated on it
+  const hx = L / 2 - 1.05;
+  add(box(1.5, 0.12, 1.5), lacquer, hx, 0.06, 0);
+  add(box(1.54, 0.02, 1.54), gold, hx, 0.13, 0);
+  add(new THREE.CylinderGeometry(0.66, 0.66, 0.03, 64), gold, hx, 0.155, 0);
+  const small = makeRecord();
+  small.group.scale.setScalar(0.6 / 2.6);
+  small.group.rotation.x = -Math.PI / 2;              // lie flat, label up
+  small.group.position.set(hx, 0.185, 0);
+  rig.add(small.group);
+  mats.push(...small.mats);
+
+  // Soft shadow on the floor (kept out of the dust)
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(L + 2.4, W + 2.2),
     new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(0.2, -2.02, -0.3);
-  piece(shadow, 0, 0.25, [0, 0, 0], [0, 0, 0], 0.15);
+  shadow.position.set(0, -H - 0.01, -0.3);
+  shadow.userData.noDust = true;
+  rig.add(shadow);
+  mats.push(shadow.material);
 
-  // Legs, each with a gold foot
-  [[-2.55, 0.88], [2.55, 0.88], [-2.55, -0.88], [2.55, -0.88]].forEach(([x, z], i) => {
-    const leg = new THREE.Group();
-    leg.add(box(0.17, 1.86, 0.17, lacquer));
-    const foot = box(0.21, 0.07, 0.21, gold);
-    foot.position.y = -0.895;
-    leg.add(foot);
-    leg.position.set(x, -1.07, z);
-    piece(leg, 0.02 + i * 0.035, 0.3 + i * 0.035, [0, -3.4, 0], [0, 0, (i % 2 ? -1 : 1) * 0.5]);
+  return { rig, mats, smallSpin: small.spin };
+}
+
+// Points spread evenly over a set of meshes, by surface area.
+function sampleSurface(meshes, count, toLocal) {
+  const tris = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  let total = 0;
+  for (const m of meshes) {
+    const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
+    const p = g.attributes.position;
+    const mat = new THREE.Matrix4().multiplyMatrices(toLocal, m.matrixWorld);
+    for (let i = 0; i < p.count; i += 3) {
+      a.fromBufferAttribute(p, i).applyMatrix4(mat);
+      b.fromBufferAttribute(p, i + 1).applyMatrix4(mat);
+      c.fromBufferAttribute(p, i + 2).applyMatrix4(mat);
+      const area = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).length() / 2;
+      if (area <= 0) continue;
+      total += area;
+      tris.push([a.clone(), b.clone(), c.clone(), total]);
+    }
+  }
+  const out = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const r = Math.random() * total;
+    let lo = 0, hi = tris.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (tris[mid][3] < r) lo = mid + 1; else hi = mid; }
+    const [A, B, C] = tris[lo];
+    let u = Math.random(), v = Math.random();
+    if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    out[i * 3] = A.x + (B.x - A.x) * u + (C.x - A.x) * v;
+    out[i * 3 + 1] = A.y + (B.y - A.y) * u + (C.y - A.y) * v;
+    out[i * 3 + 2] = A.z + (B.z - A.z) * u + (C.z - A.z) * v;
+  }
+  return out;
+}
+
+// Pair the two shapes left to right, so the dust flows across rather than tangling.
+function pairByX(from, to, count) {
+  const order = (arr) => Array.from({ length: count }, (_, i) => i).sort((i, j) => (arr[i * 3] + Math.random() * 0.4) - (arr[j * 3] + Math.random() * 0.4));
+  const fi = order(from), ti = order(to);
+  const f = new Float32Array(count * 3), t = new Float32Array(count * 3);
+  for (let k = 0; k < count; k++) for (let d = 0; d < 3; d++) { f[k * 3 + d] = from[fi[k] * 3 + d]; t[k * 3 + d] = to[ti[k] * 3 + d]; }
+  return [f, t];
+}
+
+function makeMorph(from, to, count) {
+  const geo = new THREE.BufferGeometry();
+  const [f, t] = pairByX(from, to, count);
+  const seed = new Float32Array(count);
+  for (let i = 0; i < count; i++) seed[i] = Math.random();
+  geo.setAttribute('position', new THREE.BufferAttribute(f, 3));
+  geo.setAttribute('aTo', new THREE.BufferAttribute(t, 3));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  geo.computeBoundingSphere();
+  geo.boundingSphere.radius += 4;   // the dust flies out a little on the way
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {
+      uMorph: { value: 0 }, uTime: { value: 0 }, uPR: { value: 1 }, uDay: { value: 0 }, uShow: { value: 0 },
+      uGold: { value: GOLD.clone() }, uHot: { value: WHITE_GOLD.clone() },
+    },
+    vertexShader: /* glsl */`
+      attribute vec3 aTo;
+      attribute float aSeed;
+      uniform float uMorph, uTime, uPR;
+      varying float vHot;
+      varying float vSeed;
+      void main() {
+        // Each grain leaves at its own moment, so the record crumbles from one side.
+        float t = clamp((uMorph - aSeed * 0.3) / 0.7, 0.0, 1.0);
+        float e = t * t * (3.0 - 2.0 * t);
+        float mid = sin(3.14159265 * e);
+        vec3 p = mix(position, aTo, e);
+        vec3 dir = normalize(vec3(sin(aSeed * 91.7), cos(aSeed * 53.1) * 0.7 + 0.3, sin(aSeed * 27.3)));
+        p += dir * mid * (0.6 + aSeed * 1.8);
+        p.x += mid * 0.35 * sin(uTime * 0.9 + aSeed * 31.0);
+        p.y += mid * 0.35 * cos(uTime * 0.8 + aSeed * 17.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = mix(0.8, 2.0, aSeed) * (1.0 + mid * 1.2) * uPR * (16.0 / -mv.z);
+        vHot = mid;
+        vSeed = aSeed;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uGold, uHot;
+      uniform float uDay, uShow, uTime;
+      varying float vHot;
+      varying float vSeed;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float glow = smoothstep(0.5, 0.0, d);
+        float twinkle = 0.7 + 0.3 * sin(uTime * (2.0 + vSeed * 3.0) + vSeed * 50.0);
+        // Grains glow brighter while they travel, like Igloo's particles do.
+        vec3 col = mix(uGold, uHot, vHot * 0.7);
+        col = mix(col, vec3(0.55, 0.38, 0.1), uDay * 0.75);
+        float a = glow * glow * twinkle * uShow * (0.35 + vHot * 0.65);
+        gl_FragColor = vec4(col, a * mix(1.0, 1.4, uDay));
+      }`,
   });
-
-  // The frame under the top
-  const apron = box(5.5, 0.26, 2.0, lacquer);
-  apron.position.set(0, -0.27, 0);
-  piece(apron, 0.18, 0.42, [0, 2.6, 0], [0, 0.4, 0]);
-
-  // The top: black lacquer
-  const top = box(6.0, 0.14, 2.4, lacquer);
-  top.position.set(0, -0.07, 0);
-  piece(top, 0.3, 0.55, [0, 4.2, 0.6], [0.7, 0, 0], 0.85);
-
-  // Gold edge banding, one side at a time
-  const bands = [
-    [box(6.08, 0.1, 0.04, gold), [0, -0.07, 1.22], [0, 0, 3.2]],
-    [box(6.08, 0.1, 0.04, gold), [0, -0.07, -1.22], [0, 0, -3.2]],
-    [box(0.04, 0.1, 2.48, gold), [3.02, -0.07, 0], [3.2, 0, 0]],
-    [box(0.04, 0.1, 2.48, gold), [-3.02, -0.07, 0], [-3.2, 0, 0]],
-  ];
-  bands.forEach(([m, p, f], i) => { m.position.set(...p); piece(m, 0.45 + i * 0.03, 0.66 + i * 0.03, f, [0, 0, 0], 1); });
-
-  // A thin gold inlay set in from the edge
-  const inlay = new THREE.Group();
-  const iw = 5.6, idp = 2.0;
-  [[iw, 0.012, 0.025, 0, idp / 2], [iw, 0.012, 0.025, 0, -idp / 2], [0.025, 0.012, idp, iw / 2, 0], [0.025, 0.012, idp, -iw / 2, 0]]
-    .forEach(([w, h, d, x, z]) => { const m = box(w, h, d, gold); m.position.set(x, 0.006, z); inlay.add(m); });
-  piece(inlay, 0.56, 0.72, [0, 0.6, 0], [0, 0, 0], 0.2);
-
-  // Three chairs along the far side, facing you. The near side stays open: a seat for you.
-  [-1.8, 0, 1.8].forEach((x, i) => {
-    const ch = new THREE.Group();
-    const seat = box(0.86, 0.07, 0.8, wood); seat.position.y = -0.86; ch.add(seat);
-    [[-0.38, -0.36], [0.38, -0.36], [-0.38, 0.36], [0.38, 0.36]].forEach(([lx, lz]) => {
-      const l = box(0.06, 1.14, 0.06, wood); l.position.set(lx, -1.43, lz); ch.add(l);
-    });
-    const back = box(0.86, 0.95, 0.06, wood); back.position.set(0, -0.35, -0.37); ch.add(back);
-    const rail = box(0.9, 0.05, 0.08, gold); rail.position.set(0, 0.15, -0.37); ch.add(rail);
-    ch.position.set(x, 0, -1.62);
-    piece(ch, 0.56 + i * 0.06, 0.8 + i * 0.06, [0, 1.2, -4.2], [0, (i - 1) * 0.9, 0], 0.7);
-  });
-
-  // The stand at the head of the table
-  const stand = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.04, 48), gold); base.position.y = 0.02; stand.add(base);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.46, 24), gold); post.position.y = 0.27; stand.add(post);
-  stand.position.set(2.6, 0, 0);
-  piece(stand, 0.7, 0.8, [0, 1.6, 0], [0, 0, 0], 0.3);
-
-  // The gold record lands last and keeps spinning
-  const { group: record, spin } = makeRecord();
-  record.scale.setScalar(0.55);
-  record.position.set(2.6, 0.5 + 2.6 * 0.55, 0);
-  record.rotation.set(-F.TILT_X * 0.8, -F.TURN_Y * 0.75, 0);
-  piece(record, 0.74, 0.97, [3.2, 5.2, -3], [1.4, 2.2, 0.6], 0.5);
-
-  inner.position.set(-F.CENTER[0], -F.CENTER[1], -F.CENTER[2]);
-  return { inner, pieces, spin };
+  return new THREE.Points(geo, mat);
 }
 
 export function start(canvas, opts = {}) {
@@ -302,16 +382,39 @@ export function start(canvas, opts = {}) {
   torch.position.set(2, 1, 5);
   scene.add(torch);
 
-  const table = new THREE.Group();
-  const { inner, pieces, spin } = makeTable();
-  table.add(inner);
-  scene.add(table);
-  const dust = makeDust(phone ? 600 : 1500);
+  // stage: placed and sized by table-fit.js, turns a little with the pointer
+  const stage = new THREE.Group();
+  scene.add(stage);
+  const tableRig = new THREE.Group();          // the Table's resting angle
+  tableRig.rotation.set(F.TILT_X, F.TURN_Y, 0);
+  stage.add(tableRig);
+  const { rig, mats: tableMats, smallSpin } = makeTable();
+  rig.position.set(-F.CENTER[0], -F.CENTER[1], -F.CENTER[2]);
+  tableRig.add(rig);
+
+  const big = makeRecord();                     // the record you see first
+  big.group.scale.setScalar(F.BIG_RECORD / 2.6);
+  big.group.position.set(...F.BIG_AT);
+  big.group.rotation.set(-0.12, -0.32, 0);
+  stage.add(big.group);
+
+  // Sample both shapes in the stage's own space, then build the dust between them.
+  stage.updateMatrixWorld(true);
+  const toLocal = new THREE.Matrix4();          // stage sits at the origin right now
+  const tableMeshes = [];
+  rig.traverse((o) => { if (o.isMesh && !o.userData.noDust) tableMeshes.push(o); });
+  const recordMeshes = [];
+  big.group.traverse((o) => { if (o.isMesh) recordMeshes.push(o); });
+  const COUNT = phone ? 7000 : 16000;
+  const morph = makeMorph(sampleSurface(recordMeshes, COUNT, toLocal), sampleSurface(tableMeshes, COUNT, toLocal), COUNT);
+  stage.add(morph);
+
+  const dust = makeDust(phone ? 400 : 1100);
   scene.add(dust);
 
   let fit = F.layout(1.6, 800), w = 1, h = 1, textRight = opts.textRight || 0.56;
   const mouse = new THREE.Vector2(), mouseS = new THREE.Vector2();
-  let progress = 0, boost = 0, time = 0, landed = 0, day = false;
+  let progress = 0, progS = 0, boost = 0, time = 0, day = false;
 
   // Night: black and gold, lit warm from the dark. Day: soft daylight on the same table.
   function setTheme(t) {
@@ -322,10 +425,11 @@ export function start(canvas, opts = {}) {
     rim.intensity = day ? 0.6 : 1.2;
     amb.color.set(day ? 0xfff1dc : 0x2a2016);
     amb.intensity = day ? 1.3 : 0.7;
-    const m = dust.material;
-    m.uniforms.uDay.value = day ? 1 : 0;
-    m.blending = day ? THREE.NormalBlending : THREE.AdditiveBlending;
-    m.needsUpdate = true;
+    for (const m of [dust.material, morph.material]) {
+      m.uniforms.uDay.value = day ? 1 : 0;
+      m.blending = day ? THREE.NormalBlending : THREE.AdditiveBlending;
+      m.needsUpdate = true;
+    }
   }
 
   function size() {
@@ -337,46 +441,47 @@ export function start(canvas, opts = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    dust.material.uniforms.uPR.value = renderer.getPixelRatio();
+    dust.material.uniforms.uPR.value = morph.material.uniforms.uPR.value = renderer.getPixelRatio();
     // Same switch point as the page layout, which goes by the window's shape
     fit = F.layout(camera.aspect, h, textRight, innerWidth / innerHeight < 1.1);
   }
 
-  function place() {
-    for (const pc of pieces) {
-      const e = easeExpo(clamp01((progress - pc.t0) / (pc.t1 - pc.t0)));
-      const o = pc.obj;
-      o.visible = e > 0.001;
-      if (!o.visible) continue;
-      const k = 1 - e;
-      o.position.copy(o.userData.home).addScaledVector(pc.from, k);
-      o.rotation.set(o.userData.rot.x + pc.rot.x * k, o.userData.rot.y + pc.rot.y * k, o.userData.rot.z + pc.rot.z * k);
-      const base = o === pieces[pieces.length - 1].obj ? 0.55 : 1;
-      o.scale.setScalar(base * (pc.grow + (1 - pc.grow) * e));
-    }
-  }
+  function setOpacity(list, o) { for (const m of list) { m.opacity = o; m.depthWrite = o > 0.5; } }
 
   function tick(dt) {
     dt = Math.min(dt, 0.05);
     time += dt;
     mouseS.lerp(mouse, Math.min(1, dt * 3));
+    // A little weight: the scene trails the scroll, then catches up.
+    progS += (progress - progS) * Math.min(1, dt * 6);
+    const m = smooth(0.06, 0.86, progS);          // 0 record, 1 Table
 
-    place();
-    table.position.set(fit.x, fit.y, 0);
-    table.scale.setScalar(fit.s);
-    table.rotation.set(F.TILT_X - mouseS.y * F.PARALLAX.rx, F.TURN_Y + mouseS.x * F.PARALLAX.ry, 0);
+    const recordOn = 1 - smooth(0.0, 0.16, m);
+    const tableOn = smooth(0.84, 1.0, m);
+    big.group.visible = recordOn > 0.002;
+    rig.visible = tableOn > 0.002;
+    setOpacity(big.mats, recordOn);
+    setOpacity(tableMats, tableOn);
+    big.group.scale.setScalar((F.BIG_RECORD / 2.6) * (1 + (1 - recordOn) * 0.06));
+    const mu = morph.material.uniforms;
+    mu.uMorph.value = m;
+    mu.uTime.value = time;
+    mu.uShow.value = smooth(0.0, 0.05, m) * (1 - smooth(0.95, 1.0, m)) + 0.06 * (m > 0.999 || m < 0.001 ? 0 : 1);
+    morph.visible = mu.uShow.value > 0.001;
+
+    stage.position.set(fit.x, fit.y, 0);
+    stage.scale.setScalar(fit.s);
+    stage.rotation.set(-mouseS.y * F.PARALLAX.rx, mouseS.x * F.PARALLAX.ry, 0);
 
     boost *= Math.exp(-dt * 1.6);
-    spin.rotation.z -= dt * (0.6 + boost);
-    // A short flare of light when the record lands
-    const land = clamp01((progress - 0.9) / 0.07);
-    landed += ((land >= 1 ? 1 : 0) - landed) * Math.min(1, dt * 2);
-    torch.intensity = (day ? 9 : 22) + (land > 0 && land < 1 ? 18 * Math.sin(land * Math.PI) : 0);
+    big.spin.rotation.z -= dt * (0.6 + boost + Math.abs(progress - progS) * 20);
+    smallSpin.rotation.z -= dt * (0.9 + boost);
+    torch.intensity = (day ? 9 : 22) + Math.sin(Math.PI * m) * 14;
     torch.position.set(fit.x + mouseS.x * 5, fit.y + mouseS.y * 3, 5);
 
     const u = dust.material.uniforms;
     u.uTime.value = time;
-    u.uTravel.value = progress * 6;
+    u.uTravel.value = progS * 6;
     u.uMouse.value.copy(mouseS);
 
     camera.position.x = mouseS.x * F.PARALLAX.cam;
@@ -405,9 +510,12 @@ export function start(canvas, opts = {}) {
   return {
     tick,
     setProgress(p) { progress = clamp01(p); },
+    jump(p) { progress = progS = clamp01(p); },
     kick() { boost = Math.min(boost + 7, 14); },
     setTheme,
     setTextRight(f) { textRight = f; w = 0; size(); },
     resize() { w = 0; size(); },
   };
 }
+
+export { makeTable, makeRecord, makeMorph, sampleSurface };
