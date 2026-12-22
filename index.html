@@ -690,11 +690,13 @@ document.documentElement.classList.add("js");
     ok = !!g;
     if (g) { const x = g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }
   } catch (e) { ok = false; }
+  const dbg = (s) => { if (location.hash === "#gl-debug") document.title = "3D: " + s; };
+  dbg(!ok ? "no webgl" : reduce ? "reduced motion" : save ? "data saver" : "loading");
   if (c && ok && !reduce && !save) {
     const go = () => (document.fonts ? document.fonts.ready : Promise.resolve())
       .then(() => import("./assets/js/scene.js"))
-      .then((m) => m.start(c, { onReady: () => document.documentElement.classList.add("has3d") }))
-      .catch(() => { document.documentElement.classList.remove("has3d"); c.remove(); });
+      .then((m) => m.start(c, { onReady: () => { document.documentElement.classList.add("has3d"); dbg("on"); } }))
+      .catch((e) => { document.documentElement.classList.remove("has3d"); c.remove(); dbg("error " + (e && e.message)); });
     if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 250);
   } else if (c) {
     c.remove();
