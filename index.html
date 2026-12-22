@@ -357,8 +357,12 @@
   .book .spine:has(.art) { aspect-ratio:auto; padding:0; background:none; border:0; box-shadow:none; align-items:flex-start; }
   .book .spine:has(.art) b { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .book .spine .art { display:block; width:100%; height:auto; border:1px solid var(--gold); box-shadow:0 18px 34px rgba(0,0,0,.5); }
-  .apps-art { margin:0 0 22px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#0c0b09; }
+  .apps-shots { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin:0 0 22px; align-items:start; }
+  .apps-art { margin:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#0c0b09; }
   .apps-art img { display:block; width:100%; height:auto; }
+  .apps-art figcaption { padding:10px 14px; font-size:13px; color:var(--muted); letter-spacing:.02em; }
+  #towns .linkcard .spec { display:block; margin:-4px 0 14px; }
+  #towns .linkcard .spec img { display:block; width:100%; max-width:340px; height:auto; margin:0 auto; border:1px solid var(--line); border-radius:calc(var(--radius) - 4px); }
   .f-kicker { display:block; color:var(--goldt); font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:600; margin-bottom:6px; }
 
   /* Phones and tall screens */
@@ -598,7 +602,10 @@
     <div class="table-edge" aria-hidden="true"></div>
     <h2>I Build Apps For People</h2>
     <p style="color:var(--muted); font-size:15px; max-width:720px; margin-bottom:20px;">You buy the outcome &mdash; an app your customers can actually use &mdash; not hours of coding. Every build is fixed-price, quoted in writing before we start, with no surprise bills. You own the app, the accounts, and the code. <em>Execution over excuses &mdash; we build our own table.</em></p>
-    <figure class="apps-art reveal"><img src="assets/img/apps-table.svg" alt="A phone, a tablet, a laptop and a second phone standing on a black and gold table" width="1200" height="500" loading="lazy" decoding="async"></figure>
+    <div class="apps-shots reveal">
+      <figure class="apps-art"><picture><source srcset="assets/img/app-fbapay.webp" type="image/webp"><img src="assets/img/app-fbapay.jpg" alt="FBAPay: crypto payments for e-commerce. Accept USDC, ETH and FBAC online or in store, Shopify ready, settles on Arbitrum. fbapay.dev" width="1200" height="630" loading="lazy" decoding="async"></picture><figcaption>FBAPay &middot; live payment gateway</figcaption></figure>
+      <figure class="apps-art"><picture><source srcset="assets/img/app-black-wall-street.webp" type="image/webp"><img src="assets/img/app-black-wall-street.jpg" alt="Black Wall Street game: The Table, a sheet of twelve game pieces including Legacy Corner, The Block, Redline, Zoning, Community Fund, Opportunity, Legacy Stars, Dice, Ownership and Auburn Transit" width="1000" height="750" loading="lazy" decoding="async"></picture><figcaption>Black Wall Street &middot; game pieces from The Table</figcaption></figure>
+    </div>
     <div class="apps-grid reveal">
       <div class="appcard"><h3>1 &middot; Simple App</h3><div class="price">$1,500 &ndash; $2,500</div><p>Landing page + one tool, calculator, quiz or form. 3&ndash;5 screens. No login, no payments. Live in 7&ndash;10 days.</p></div>
       <div class="appcard pop"><div class="pop-tag">Most Popular</div><h3>2 &middot; MVP App</h3><div class="price">$3,500 &ndash; $5,000</div><p>Web or mobile-ready app with accounts/login, saved profiles &amp; data, 5&ndash;10 screens, admin view. Most clients land here &mdash; typical quote $4,997.</p></div>
@@ -617,10 +624,12 @@
     <p style="color:var(--muted); font-size:15px; max-width:720px; margin-bottom:20px;">The series and the blueprint for Black Americans to build and own their own towns &mdash; land held in trust, food grown at home, homes people can pass down.</p>
     <div class="linkcards reveal">
       <div class="linkcard">
+        <picture class="spec"><source srcset="assets/img/towns-model-a.webp" type="image/webp"><img src="assets/img/towns-model-a.jpg" alt="Model A, The Neighborhood spec card from Build Our Own Towns Episode 11: planning ranges of about $14M to $25M over 5 to 7 years, from land through the remaining homes and commercial core. Planning ranges, not a bid, not a price, not a promise." width="720" height="1280" loading="lazy" decoding="async"></picture>
         <h3>Model A &mdash; The Neighborhood</h3>
         <p>40 acres, 100 homes.</p>
       </div>
       <div class="linkcard">
+        <picture class="spec"><source srcset="assets/img/towns-model-b.webp" type="image/webp"><img src="assets/img/towns-model-b.jpg" alt="Model B, The Town spec card from Build Our Own Towns Episode 11: about $85M to $130M over 8 to 10 years, $65M to $95M of it in homes. The stack: member equity first, CDFIs and Black-led lenders, USDA, HUD and state grants, philanthropy, Phase 1 earned revenue. Never one check, a stack." width="720" height="1280" loading="lazy" decoding="async"></picture>
         <h3>Model B &mdash; The Town</h3>
         <p>640 acres, 500 homes.</p>
       </div>
