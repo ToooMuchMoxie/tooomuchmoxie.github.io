@@ -11,7 +11,8 @@
 <meta property="og:url" content="https://tooomuchmoxie.com/">
 <link rel="canonical" href="https://tooomuchmoxie.com/">
 <meta name="theme-color" content="#0c0b09">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<script>try{if(localStorage.getItem("tmm-theme")==="day"){document.documentElement.setAttribute("data-theme","day");document.querySelector('meta[name="theme-color"]').setAttribute("content","#f5efe2");}}catch(e){}</script>
 <meta property="og:site_name" content="Tooo Much Moxie">
 <meta property="og:image" content="https://tooomuchmoxie.com/assets/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -94,7 +95,7 @@
 }
 </script>
 <style>
-  :root { --bg:#0c0b09; --panel:#161310; --panel2:#1e1a15; --gold:#c9a227; --gold2:#e8c766; --bronze:#a67c44; --text:#f2ead8; --muted:#b8ab90; --line:#2c2619;
+  :root { --bg:#0c0b09; --panel:#161310; --panel2:#1e1a15; --gold:#c9a227; --gold2:#e8c766; --bronze:#a67c44; --text:#f2ead8; --muted:#b8ab90; --line:#2c2619; --goldt:#c9a227; --head:#fff;
     --serif:"Bodoni Moda", Georgia, "Times New Roman", serif; --sans:"Instrument Sans", "Helvetica Neue", Arial, sans-serif; --radius:3px; --edge:4px; }
   * { margin:0; padding:0; box-sizing:border-box; min-width:0; }
   html { scroll-behavior:smooth; overflow-x:clip; scroll-padding-top:72px; }
@@ -115,11 +116,11 @@
   /* Header: small, in the corners, with JOIN always in reach */
   header { position:sticky; top:0; z-index:20; background:rgba(12,11,9,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
   nav { max-width:1200px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:18px; }
-  .brand { font-family:var(--serif); font-size:20px; letter-spacing:1px; color:var(--gold); text-decoration:none; white-space:nowrap; flex:none; font-weight:700; }
+  .brand { font-family:var(--serif); font-size:20px; letter-spacing:1px; color:var(--goldt); text-decoration:none; white-space:nowrap; flex:none; font-weight:700; }
   .navlinks { display:flex; gap:20px; margin-left:auto; overflow-x:auto; scrollbar-width:none; }
   .navlinks::-webkit-scrollbar { display:none; }
   .navlinks a { color:var(--text); text-decoration:none; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap; flex:none; padding:6px 0;
-    background:linear-gradient(var(--gold), var(--gold)) 0 100%/0 1px no-repeat; transition:background-size .25s ease, color .2s ease; }
+    background:linear-gradient(var(--gold), var(--gold)) 0 100%/0 1px no-repeat; transition:background-size .3s cubic-bezier(.25,.46,.45,.94), color .3s cubic-bezier(.25,.46,.45,.94); }
   .navlinks a:hover, .navlinks a.active { color:var(--gold2); background-size:100% 1px; }
   .join-btn { flex:none; background:var(--gold); color:#14100a; text-decoration:none; font-weight:700; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; padding:9px 16px; border-radius:2px; }
   .join-btn:hover { background:var(--gold2); }
@@ -133,20 +134,20 @@
   @keyframes breathe { from { transform:scale(1); } to { transform:scale(1.06) translateX(-1%); } }
   .hero-inner { position:relative; z-index:2; width:100%; max-width:1200px; margin:0 auto; padding:72px 20px 56px; }
   .kicker { color:var(--gold2); letter-spacing:4px; font-size:12px; text-transform:uppercase; margin-bottom:16px; font-weight:600; }
-  .hero h1 { font-family:var(--serif); font-weight:800; font-size:clamp(52px, min(9vw, 14vh), 128px); line-height:.92; letter-spacing:-1.5px; color:#fff; text-shadow:0 4px 30px rgba(0,0,0,.6); }
-  .hero h1 .goldline { color:var(--gold); display:block; }
+  .hero h1 { font-family:var(--serif); font-weight:800; font-size:clamp(52px, min(9vw, 14vh), 128px); line-height:.92; letter-spacing:-1.5px; color:var(--head); text-shadow:0 4px 30px rgba(0,0,0,.6); }
+  .hero h1 .goldline { color:var(--goldt); display:block; }
   .hero h1 .w { display:inline-block; white-space:nowrap; }
   .hero h1 .ch { display:inline-block; animation:rise 1s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--i) * 45ms + 120ms); }
   @keyframes rise { from { opacity:0; transform:translateY(.4em); } to { opacity:1; transform:none; } }
   .tagline { font-family:var(--serif); font-size:clamp(19px, 2.2vw, 26px); color:var(--gold2); margin:22px 0 0; max-width:30ch; font-weight:500; }
   .stats { display:flex; flex-wrap:wrap; gap:0; margin:28px 0 0; max-width:620px; border-top:1px solid rgba(201,162,39,.5); }
   .stats div { flex:1 1 25%; padding:14px 16px 0 0; }
-  .stats b { display:block; font-family:var(--serif); font-size:clamp(30px, 3.4vw, 44px); line-height:1; color:var(--gold); font-weight:700; }
+  .stats b { display:block; font-family:var(--serif); font-size:clamp(30px, 3.4vw, 44px); line-height:1; color:var(--goldt); font-weight:700; }
   .stats span { display:block; margin-top:6px; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
   .cta { margin-top:30px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
-  .btn { display:inline-flex; align-items:center; gap:10px; padding:14px 26px; border-radius:2px; text-decoration:none; font-size:14px; font-weight:600; letter-spacing:.5px; border:1px solid var(--gold); transition:transform .2s ease, background .2s ease; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:14px 26px; border-radius:2px; text-decoration:none; font-size:14px; font-weight:600; letter-spacing:.5px; border:1px solid var(--gold); transition:background .3s cubic-bezier(.25,.46,.45,.94), color .3s cubic-bezier(.25,.46,.45,.94); }
   .btn.gold { background:var(--gold); color:#14100a; font-weight:700; }
-  .btn.gold:hover { background:var(--gold2); transform:translateY(-1px); }
+  .btn.gold:hover { background:var(--gold2); }
   .btn.ghost { color:var(--gold2); background:rgba(10,9,7,.55); }
   .btn.ghost:hover { background:rgba(201,162,39,.12); }
   .btn .tri { width:0; height:0; border-style:solid; border-width:6px 0 6px 10px; border-color:transparent transparent transparent currentColor; }
@@ -154,7 +155,7 @@
   /* Doors: every section after the hero */
   section.door { margin-top:88px; }
   .door-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
-  h2 { font-family:var(--serif); font-size:clamp(30px, 4vw, 46px); line-height:1.05; color:#fff; font-weight:700; }
+  h2 { font-family:var(--serif); font-size:clamp(30px, 4vw, 46px); line-height:1.05; color:var(--head); font-weight:700; }
   .door-head p, .lead { color:var(--muted); font-size:16px; max-width:640px; }
   .lead { margin:-8px 0 22px; }
   .door-head a.more { color:var(--gold2); text-decoration:none; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap; }
@@ -162,7 +163,7 @@
   /* 2. Start here */
   .starts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; }
   .start { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; }
-  .start .num { font-family:var(--serif); color:var(--gold); font-size:22px; font-weight:700; }
+  .start .num { font-family:var(--serif); color:var(--goldt); font-size:22px; font-weight:700; }
   .start .s-body { padding:16px 18px 20px; display:flex; flex-direction:column; gap:6px; flex:1; }
   .start h3 { font-family:var(--serif); font-size:20px; line-height:1.2; color:var(--text); }
   .start p { color:var(--muted); font-size:14px; }
@@ -213,7 +214,7 @@
   .sleeve:focus-visible { outline:none; }
   .sleeve:focus-visible .cover { outline:2px solid var(--gold2); outline-offset:3px; }
   .c1 { background:radial-gradient(circle at 75% 25%, #4a3814, #0c0b09 68%); border-color:var(--gold); }
-  .c1 b { color:var(--gold); font-size:clamp(24px, 2.8vw, 36px); }
+  .c1 b { color:var(--goldt); font-size:clamp(24px, 2.8vw, 36px); }
   .c2 { background:#0c0b09; }
   .c2 b { text-transform:uppercase; letter-spacing:1px; font-size:clamp(26px, 3vw, 40px); }
   .c3 { background:linear-gradient(170deg, #e8c766, #a67c44); border-color:#8a6d14; }
@@ -221,7 +222,7 @@
   .c3 small, .c3 b, .c3 i { color:#14100a; position:relative; }
   .c4 { background:linear-gradient(160deg, #1e1a15 30%, #5a4520); }
   .trilogy { position:relative; border:1px solid var(--gold); border-radius:var(--radius); padding:30px 26px; text-align:center; margin-bottom:28px; background:linear-gradient(135deg, rgba(32,26,16,.92), rgba(18,15,11,.94)); }
-  .trilogy h3 { font-family:var(--serif); font-size:34px; color:var(--gold); letter-spacing:2px; }
+  .trilogy h3 { font-family:var(--serif); font-size:34px; color:var(--goldt); letter-spacing:2px; }
   .trilogy p { color:var(--muted); margin:10px auto 18px; max-width:560px; font-size:15px; }
   .album { background:rgba(22,19,16,.92); border:1px solid var(--line); border-radius:var(--radius); padding:22px; margin-bottom:22px; }
   .album-head { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; align-items:flex-start; }
@@ -236,7 +237,7 @@
   .songs { border-top:1px solid var(--line); }
   .song { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 2px; border-bottom:1px solid var(--line); }
   .song-name { font-size:14px; }
-  .fav { color:var(--gold); font-size:11px; letter-spacing:1px; text-transform:uppercase; margin-left:8px; }
+  .fav { color:var(--goldt); font-size:11px; letter-spacing:1px; text-transform:uppercase; margin-left:8px; }
   .buy { color:#14100a; background:var(--gold); text-decoration:none; font-size:12px; font-weight:bold; padding:6px 12px; border-radius:2px; white-space:nowrap; }
   .buy:hover { background:var(--gold2); }
   .music-links { margin-top:8px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
@@ -247,7 +248,7 @@
   .books { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px; }
   .book { display:grid; grid-template-columns:120px 1fr; gap:18px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
   .book .spine { aspect-ratio:2/3; background:linear-gradient(160deg, #1e1a15, #0c0b09); border:1px solid var(--gold); display:flex; align-items:flex-end; padding:10px; box-shadow:0 18px 34px rgba(0,0,0,.5); }
-  .book .spine b { font-family:var(--serif); color:var(--gold); font-size:15px; line-height:1.05; }
+  .book .spine b { font-family:var(--serif); color:var(--goldt); font-size:15px; line-height:1.05; }
   .book h3 { font-family:var(--serif); font-size:21px; line-height:1.15; }
   .book p { color:var(--muted); font-size:14px; margin:6px 0 12px; }
   .prices { color:var(--muted); font-size:14px; margin-top:18px; }
@@ -258,7 +259,7 @@
   .appcard { background:rgba(22,19,16,.92); border:1px solid var(--line); border-radius:var(--radius); padding:20px; }
   .appcard.pop { border-color:var(--gold); }
   .appcard h3 { font-family:var(--serif); font-size:18px; margin-bottom:4px; }
-  .appcard .price { font-size:24px; font-weight:bold; color:var(--gold); margin:6px 0 8px; }
+  .appcard .price { font-size:24px; font-weight:bold; color:var(--goldt); margin:6px 0 8px; }
   .appcard p { color:var(--muted); font-size:13px; }
   .appcard .pop-tag { font-size:11px; letter-spacing:1.5px; color:var(--gold2); text-transform:uppercase; }
 
@@ -280,7 +281,7 @@
   .cd { background:rgba(30,26,21,.9); border:1px solid var(--gold); border-radius:var(--radius); padding:16px; text-align:center; }
   .cd .cd-label { font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--bronze); }
   .cd .cd-title { font-family:var(--serif); font-size:17px; margin:6px 0; }
-  .cd .cd-days { font-size:28px; color:var(--gold); font-weight:bold; }
+  .cd .cd-days { font-size:28px; color:var(--goldt); font-weight:bold; }
   .cd .cd-date { font-size:12px; color:var(--muted); }
 
   /* 10. Join */
@@ -296,7 +297,7 @@
   .foot { max-width:1200px; margin:0 auto; }
   .foot .table-edge { margin-bottom:34px; }
   .foot-grid { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:28px; align-items:start; }
-  .foot .f-brand { font-family:var(--serif); color:var(--gold); font-size:26px; font-weight:700; }
+  .foot .f-brand { font-family:var(--serif); color:var(--goldt); font-size:26px; font-weight:700; }
   .foot .f-tag { font-family:var(--serif); color:var(--gold2); font-size:18px; margin:8px 0 16px; max-width:28ch; }
   .foot h4 { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--text); margin-bottom:10px; }
   .foot ul { list-style:none; display:flex; flex-direction:column; gap:6px; }
@@ -309,12 +310,49 @@
   .js .reveal.in { opacity:1; transform:none; }
   #sparkle { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:40; }
 
+  /* One hover style for text links: a gold underline draws in */
+  .door-head a.more, .foot ul a, .u-link { text-decoration:none; background:linear-gradient(var(--gold), var(--gold)) 0 100%/0 1px no-repeat; transition:background-size .3s cubic-bezier(.25,.46,.45,.94), color .3s cubic-bezier(.25,.46,.45,.94); padding-bottom:2px; }
+  .door-head a.more:hover, .foot ul a:hover, .u-link:hover { background-size:100% 1px; }
+
+  /* Night and day switch */
+  .theme-btn { flex:none; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--line); border-radius:50%; color:var(--gold2); cursor:pointer; padding:0; transition:border-color .3s cubic-bezier(.25,.46,.45,.94); }
+  .theme-btn:hover { border-color:var(--gold); }
+  .theme-btn svg { width:18px; height:18px; display:block; }
+  .theme-btn .sun { display:none; }
+  [data-theme=day] .theme-btn .sun { display:block; }
+  [data-theme=day] .theme-btn .moon { display:none; }
+
+  /* The 3D hero */
+  .hero-gl { position:absolute; inset:0; width:100%; height:100%; z-index:1; display:block; opacity:0; pointer-events:none; }
+  html.lenis, html.lenis body { height:auto; }
+  html.lenis { scroll-behavior:auto; }
+  .lenis.lenis-stopped { overflow:clip; }
+  .lenis.lenis-smooth iframe { pointer-events:none; }
+  .gsap .reveal { opacity:1; transform:none; transition:none; }
+  .split-mask { display:block; overflow:clip; padding-bottom:.08em; margin-bottom:-.08em; }
+
+  /* Day: a light page that keeps the gold and the brand */
+  [data-theme=day] { --bg:#f5efe2; --panel:#fffaf1; --panel2:#efe6d4; --gold2:#7a580c; --goldt:#7a580c; --bronze:#9a7238; --text:#1b1711; --muted:#5a4f3d; --line:#dccfb4; --head:#14100a; color-scheme:light; }
+  [data-theme=day] body::before { opacity:.05; }
+  [data-theme=day] header { background:rgba(245,239,226,.9); }
+  [data-theme=day] .hero::after { background:linear-gradient(90deg, rgba(245,239,226,.97) 18%, rgba(245,239,226,.68) 46%, rgba(245,239,226,0) 70%), linear-gradient(0deg, rgba(245,239,226,.9) 0%, rgba(245,239,226,0) 30%); }
+  [data-theme=day] .hero h1 { text-shadow:0 2px 18px rgba(255,250,240,.7); }
+  [data-theme=day] .stats { border-top-color:rgba(122,88,12,.45); }
+  [data-theme=day] .btn.ghost { background:rgba(255,250,240,.75); }
+  [data-theme=day] .btn.ghost:hover { background:rgba(201,162,39,.18); }
+  [data-theme=day] .album, [data-theme=day] .appcard, [data-theme=day] .linkcard, [data-theme=day] .cd { background:rgba(255,250,241,.95); }
+  [data-theme=day] .trilogy { background:linear-gradient(135deg, rgba(255,248,232,.97), rgba(246,236,214,.97)); }
+  [data-theme=day] .join, [data-theme=day] .take.featured { background:linear-gradient(160deg, rgba(232,199,102,.3), rgba(255,250,241,.97) 60%); }
+  /* Things that are black by nature (record sleeves, book spines, video frames, the Messiah panel) keep their night colors */
+  [data-theme=day] .messiah, [data-theme=day] .cover, [data-theme=day] .spine, [data-theme=day] .yt { --text:#f2ead8; --muted:#b8ab90; --gold2:#e8c766; --goldt:#c9a227; --head:#fff; --line:#2c2619; }
+
   /* Phones and tall screens */
   @media (max-aspect-ratio: 11/10){
     .hero { align-items:flex-end; }
     .hero-photo { background:url("assets/img/portrait-phone.jpg") 60% 20%/cover no-repeat; background-image:image-set(url("assets/img/portrait-phone.webp") type("image/webp"), url("assets/img/portrait-phone.jpg") type("image/jpeg")); transform-origin:50% 30%; }
     .hero::after { background:linear-gradient(0deg, rgba(8,7,5,.98) 38%, rgba(8,7,5,.55) 58%, rgba(8,7,5,0) 78%); }
     .hero-inner { padding-top:34vh; padding-top:34svh; padding-bottom:32px; }
+    [data-theme=day] .hero::after { background:linear-gradient(0deg, rgba(245,239,226,.98) 38%, rgba(245,239,226,.6) 58%, rgba(245,239,226,0) 78%); }
   }
   @media (max-width:860px){
     .starts, .takes, .thumbs, .books { grid-template-columns:minmax(0,1fr); }
@@ -327,6 +365,7 @@
     .navlinks { gap:16px; -webkit-mask-image:linear-gradient(90deg, #000 82%, transparent); mask-image:linear-gradient(90deg, #000 82%, transparent); }
     .navlinks a { font-size:12px; letter-spacing:1px; padding:8px 0; }
     .join-btn { padding:9px 12px; font-size:12px; }
+    .theme-btn { width:32px; height:32px; }
     section.door { margin-top:68px; }
     .stats div { flex:1 1 25%; padding:12px 8px 0 0; }
     .stats b { font-size:26px; }
@@ -352,7 +391,7 @@
   @media (prefers-reduced-motion: reduce){
     html { scroll-behavior:auto; }
     .hero-photo, .hero h1 .ch { animation:none; }
-    .js .reveal { opacity:1; transform:none; transition:none; }
+    .js .reveal { transform:none; transition:opacity .6s ease; }
     .sl, .disc, .thumb, .btn { transition:none; }
   }
 </style>
@@ -370,6 +409,10 @@
       <a href="#apps">Apps</a>
       <a href="#towns">Towns</a>
     </div>
+    <button class="theme-btn" type="button" aria-pressed="false" aria-label="Switch to day mode" title="Day / night">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    </button>
     <a class="join-btn" href="https://beacons.ai/tooomuchmoxie/tooomuchmoxiemusic" target="_blank" rel="noopener">Join</a>
   </nav>
 </header>
@@ -756,5 +799,10 @@ document.querySelectorAll(".sleeve").forEach(function (a) {
 });
 </script>
 <script src="assets/js/sparkle.js" defer></script>
+<script src="assets/js/gsap.min.js" defer></script>
+<script src="assets/js/ScrollTrigger.min.js" defer></script>
+<script src="assets/js/SplitText.min.js" defer></script>
+<script src="assets/js/lenis.min.js" defer></script>
+<script src="assets/js/motion.js" defer></script>
 </body>
 </html>

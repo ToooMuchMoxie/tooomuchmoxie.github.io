@@ -31,6 +31,18 @@
   grad.addColorStop(1, "rgba(201,162,39,0)");
   sg.fillStyle = grad;
   sg.fillRect(0, 0, 64, 64);
+  // Day mode: a deeper gold that still shows on a light page.
+  var daySprite = document.createElement("canvas");
+  daySprite.width = daySprite.height = 64;
+  var dg = daySprite.getContext("2d");
+  var dgrad = dg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  dgrad.addColorStop(0, "rgba(255,236,170,1)");
+  dgrad.addColorStop(0.2, "rgba(201,150,30,.95)");
+  dgrad.addColorStop(0.5, "rgba(150,104,40,.4)");
+  dgrad.addColorStop(1, "rgba(150,104,40,0)");
+  dg.fillStyle = dgrad;
+  dg.fillRect(0, 0, 64, 64);
+  function isDay() { return document.documentElement.getAttribute("data-theme") === "day"; }
 
   var MAX = 900, parts = [], running = false, last = 0;
   var small = Math.min(innerWidth, innerHeight) < 700;
@@ -55,7 +67,8 @@
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     g.clearRect(0, 0, W, H);
-    g.globalCompositeOperation = "lighter";
+    var day = isDay(), img = day ? daySprite : sprite;
+    g.globalCompositeOperation = day ? "source-over" : "lighter";
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.life += dt;
@@ -66,7 +79,7 @@
       var flicker = 0.7 + 0.3 * Math.sin(now / 70 + p.tw);
       var s = p.s * (0.4 + 0.6 * k);
       g.globalAlpha = k * k * flicker;
-      g.drawImage(sprite, p.x - s, p.y - s, s * 2, s * 2);
+      g.drawImage(img, p.x - s, p.y - s, s * 2, s * 2);
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
