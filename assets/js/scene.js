@@ -194,21 +194,52 @@ export function start(canvas, opts = {}) {
   const hero = document.querySelector('.hero');
   const heat = document.getElementById('messiah');
   const mouse = new THREE.Vector2(), mouseS = new THREE.Vector2();
-  let w = 0, h = 0, scrollS = scrollY, travel = 0, heatS = 0, mobile = false;
+  let w = 0, h = 0, scrollS = scrollY, travel = 0, heatS = 0, kick = 0;
+  // Where the record sits, worked out from what the camera can see.
+  const fit = { x: 0, y: 0, s: 1, stacked: false };
 
+  function layout() {
+    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+    const halfW = halfH * camera.aspect;
+    fit.stacked = camera.aspect < 1.1;
+    let r;
+    if (fit.stacked) {
+      // Phones and tall screens: centered, in the top part of the hero, above the headline.
+      r = Math.min(halfW * 0.78, halfH * 0.28);
+      fit.x = 0;
+      fit.y = halfH * 0.4;
+    } else {
+      // Wide screens: centered in the right half, with room to spare on every side.
+      r = Math.min(halfH * (h < 500 ? 0.62 : 0.72), halfW * 0.4);
+      fit.x = halfW * 0.52;
+      fit.y = -halfH * 0.06;
+    }
+    fit.s = r / 2.6;
+  }
+
+  let lastW = 0, lastH = 0;
   function size() {
-    w = innerWidth; h = innerHeight;
-    mobile = w < 760;
+    const nw = innerWidth, nh = innerHeight;
+    // Phones resize the window when the address bar slides; ignore small height changes.
+    if (nw === lastW && Math.abs(nh - lastH) < 140) return;
+    lastW = w = nw; lastH = h = nh;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     dust.material.uniforms.uPR.value = renderer.getPixelRatio();
+    layout();
   }
   size();
   addEventListener('resize', size);
+  addEventListener('orientationchange', () => setTimeout(() => { lastW = 0; size(); }, 200));
   addEventListener('pointermove', (e) => {
     mouse.set((e.clientX / w) * 2 - 1, -((e.clientY / h) * 2 - 1));
+  }, { passive: true });
+  // A touch or click gives the record a spin.
+  addEventListener('pointerdown', (e) => {
+    mouse.set((e.clientX / w) * 2 - 1, -((e.clientY / h) * 2 - 1));
+    kick = Math.min(kick + 5, 12);
   }, { passive: true });
 
   const clock = new THREE.Clock();
@@ -223,23 +254,21 @@ export function start(canvas, opts = {}) {
     const prev = scrollS;
     scrollS += (scrollY - scrollS) * Math.min(1, dt * 4.5);
     const vel = (scrollS - prev) / Math.max(h, 1);
-    travel += Math.abs(vel) * 9;
+    travel += Math.abs(vel) * 9 + kick * dt * 0.8;
     mouseS.lerp(mouse, Math.min(1, dt * 3));
 
     const heroH = hero ? hero.offsetHeight : h;
     const hp = Math.min(Math.max(scrollS / heroH, 0), 1.6);
 
-    // Record: big on the right in the hero, then it rises and falls back into depth.
-    const baseX = mobile ? 0.55 : 2.9;
-    const baseY = mobile ? 2.05 : 0.15;
-    const baseS = mobile ? 0.62 : 1;
-    record.position.x = baseX + hp * (mobile ? 0.4 : 1.4) + mouseS.x * 0.25;
-    record.position.y = baseY + hp * 3.2 + mouseS.y * 0.2;
+    // Record: whole and in view in the hero, then it rises and falls back into depth.
+    record.position.x = fit.x + hp * (fit.stacked ? 0 : 1.2) + mouseS.x * 0.12;
+    record.position.y = fit.y + hp * 3.4 + mouseS.y * 0.1;
     record.position.z = -hp * 7;
-    record.scale.setScalar(baseS);
-    record.rotation.x = -0.42 + mouseS.y * 0.18 + hp * 0.6;
-    record.rotation.y = 0.55 + mouseS.x * 0.3 - hp * 0.5;
-    spin.rotation.z -= dt * (0.35 + Math.min(Math.abs(vel) * 120, 6));
+    record.scale.setScalar(fit.s);
+    record.rotation.x = (fit.stacked ? -0.16 : -0.22) + mouseS.y * 0.12 + hp * 0.6;
+    record.rotation.y = (fit.stacked ? 0.12 : 0.3) + mouseS.x * 0.18 - hp * 0.4;
+    kick *= Math.exp(-dt * 2.2);
+    spin.rotation.z -= dt * (0.35 + kick + Math.min(Math.abs(vel) * 120, 6));
     record.visible = hp < 1.55;
 
     torch.position.set(mouseS.x * 6, mouseS.y * 4, 4.5);
@@ -259,9 +288,10 @@ export function start(canvas, opts = {}) {
     u.uMouse.value.copy(mouseS);
     key.color.copy(KEY).lerp(WARM, heatS * 0.6);
 
-    camera.position.x = mouseS.x * 0.35;
-    camera.position.y = mouseS.y * 0.25;
-    camera.lookAt(0, 0, 0);
+    // Small camera drift; the camera looks straight ahead so the framing math holds.
+    camera.position.x = mouseS.x * 0.15;
+    camera.position.y = mouseS.y * 0.1;
+    camera.lookAt(camera.position.x, camera.position.y, 0);
     renderer.render(scene, camera);
   }
 
