@@ -356,10 +356,15 @@
   .cover .trio img:nth-child(3) { left:32%; top:32%; transform:rotate(7deg); }
   .book .spine:has(.art) { aspect-ratio:auto; padding:0; background:none; border:0; box-shadow:none; align-items:flex-start; }
   .book .spine:has(.art) b { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .book .spine:has(.art) picture { display:block; width:100%; }
   .book .spine .art { display:block; width:100%; height:auto; border:1px solid var(--gold); box-shadow:0 18px 34px rgba(0,0,0,.5); }
   .apps-shots { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin:0 0 22px; align-items:start; }
   .apps-art { margin:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#0c0b09; }
   .apps-art img { display:block; width:100%; height:auto; }
+  .shots-head { font-family:var(--serif); font-size:20px; margin:6px 0 12px; color:var(--head, var(--text)); }
+  .apps-shots .apps-art picture { display:block; aspect-ratio:16/10; background:#0c0b09; }
+  .apps-shots .apps-art picture img { width:100%; height:100%; object-fit:cover; object-position:top center; }
+  .apps-shots .apps-art.fit picture img { object-fit:contain; object-position:center; }
   .apps-art figcaption { padding:10px 14px; font-size:13px; color:var(--muted); letter-spacing:.02em; }
   #towns .linkcard .spec { display:block; margin:-4px 0 14px; }
   #towns .linkcard .spec img { display:block; width:100%; max-width:340px; height:auto; margin:0 auto; border:1px solid var(--line); border-radius:calc(var(--radius) - 4px); }
@@ -594,6 +599,18 @@
         <div class="spine" aria-hidden="true"><b>Make Them See Your Value</b><img class="art" src="https://public-files.gumroad.com/lcq0622w1du0s6ctql7qgqmhqug6" alt="" loading="lazy" decoding="async" onerror="this.remove()"></div>
         <div><h3>Make Them See Your Value</h3><p>Book 14 of the Tooo Much Moxie AI Series.</p><a class="btn ghost" href="https://moxietide.gumroad.com/l/byhtsd" target="_blank" rel="noopener">Get Book 14</a></div>
       </article>
+      <article class="book">
+        <div class="spine" aria-hidden="true"><b>Build the Game. No Code Excuse.</b><picture><source srcset="assets/img/book-10.webp" type="image/webp"><img class="art" src="assets/img/book-10.jpg" alt="" width="400" height="600" loading="lazy" decoding="async"></picture></div>
+        <div><h3>Build the Game. No Code Excuse.</h3><p>Book 10 &middot; prompting, building, testing and shipping games. $47.</p><a class="btn ghost" href="https://moxietide.gumroad.com" target="_blank" rel="noopener">Find it in the store</a></div>
+      </article>
+      <article class="book">
+        <div class="spine" aria-hidden="true"><b>Build the App. Ship It.</b><picture><source srcset="assets/img/book-11.webp" type="image/webp"><img class="art" src="assets/img/book-11.jpg" alt="" width="400" height="600" loading="lazy" decoding="async"></picture></div>
+        <div><h3>Build the App. Ship It.</h3><p>Book 11 &middot; prompts to build any app, mobile and web. $47.</p><a class="btn ghost" href="https://moxietide.gumroad.com" target="_blank" rel="noopener">Find it in the store</a></div>
+      </article>
+      <article class="book">
+        <div class="spine" aria-hidden="true"><b>Build the Agent. A to Z.</b><picture><source srcset="assets/img/book-12.webp" type="image/webp"><img class="art" src="assets/img/book-12.jpg" alt="" width="400" height="600" loading="lazy" decoding="async"></picture></div>
+        <div><h3>Build the Agent. A to Z.</h3><p>Book 12 &middot; prompts to build, test and deploy AI agents. $47.</p><a class="btn ghost" href="https://moxietide.gumroad.com" target="_blank" rel="noopener">Find it in the store</a></div>
+      </article>
     </div>
     <p class="prices"><b>Vault tiers:</b> $97, $147, $177 and $197. <b>Books 10, 11 and 12:</b> $47 each.</p>
   </section>
@@ -602,9 +619,19 @@
     <div class="table-edge" aria-hidden="true"></div>
     <h2>I Build Apps For People</h2>
     <p style="color:var(--muted); font-size:15px; max-width:720px; margin-bottom:20px;">You buy the outcome &mdash; an app your customers can actually use &mdash; not hours of coding. Every build is fixed-price, quoted in writing before we start, with no surprise bills. You own the app, the accounts, and the code. <em>Execution over excuses &mdash; we build our own table.</em></p>
+    <h3 class="shots-head">Apps</h3>
     <div class="apps-shots reveal">
       <figure class="apps-art"><picture><source srcset="assets/img/app-fbapay.webp" type="image/webp"><img src="assets/img/app-fbapay.jpg" alt="FBAPay: crypto payments for e-commerce. Accept USDC, ETH and FBAC online or in store, Shopify ready, settles on Arbitrum. fbapay.dev" width="1200" height="630" loading="lazy" decoding="async"></picture><figcaption>FBAPay &middot; live payment gateway</figcaption></figure>
-      <figure class="apps-art"><picture><source srcset="assets/img/app-black-wall-street.webp" type="image/webp"><img src="assets/img/app-black-wall-street.jpg" alt="Black Wall Street game: The Table, a sheet of twelve game pieces including Legacy Corner, The Block, Redline, Zoning, Community Fund, Opportunity, Legacy Stars, Dice, Ownership and Auburn Transit" width="1000" height="750" loading="lazy" decoding="async"></picture><figcaption>Black Wall Street &middot; game pieces from The Table</figcaption></figure>
+      <figure class="apps-art fit"><picture><source srcset="assets/img/app-whole-woman-score.webp" type="image/webp"><img src="assets/img/app-whole-woman-score.jpg" alt="The Whole Woman Score: gold scales with a woman in profile and the line Balance, graded." width="1024" height="500" loading="lazy" decoding="async"></picture><figcaption>The Whole Woman Score &middot; Android app</figcaption></figure>
+      <figure class="apps-art"><picture><source srcset="assets/img/app-quantix.webp" type="image/webp"><img src="assets/img/app-quantix.jpg" alt="Quantix Wealth OS home page: The Unfair Advantage Every Advisor Deserves, pre-meeting intelligence for wealth advisors" width="1400" height="728" loading="lazy" decoding="async"></picture><figcaption>Quantix Wealth OS &middot; advisor platform</figcaption></figure>
+    </div>
+    <h3 class="shots-head">Games</h3>
+    <div class="apps-shots games reveal">
+      <figure class="apps-art"><picture><source srcset="assets/img/app-black-wall-street.webp" type="image/webp"><img src="assets/img/app-black-wall-street.jpg" alt="Black Wall Street game: The Table, a sheet of twelve game pieces including Legacy Corner, The Block, Redline, Zoning, Community Fund, Opportunity, Legacy Stars, Dice, Ownership and Auburn Transit" width="1000" height="750" loading="lazy" decoding="async"></picture><figcaption>Black Wall Street &middot; pieces from The Table</figcaption></figure>
+      <figure class="apps-art"><picture><source srcset="assets/img/game-age-of-remembering.webp" type="image/webp"><img src="assets/img/game-age-of-remembering.jpg" alt="The Middle Ground, Age of Remembering: a 3D board of three stacked realms, the Upper Realm, the Middle and the Lower Realm, with lit buildings joined by gold roads" width="900" height="600" loading="lazy" decoding="async"></picture><figcaption>Age of Remembering &middot; The Middle Ground</figcaption></figure>
+      <figure class="apps-art fit"><picture><source srcset="assets/img/game-nightfall.webp" type="image/webp"><img src="assets/img/game-nightfall.jpg" alt="Nightfall System: Rise of the Blood King poster, five heroes under a blood moon with a burning castle behind and a gold crown under the title" width="700" height="1050" loading="lazy" decoding="async"></picture><figcaption>Nightfall System &middot; Rise of the Blood King</figcaption></figure>
+      <figure class="apps-art"><picture><source srcset="assets/img/game-raise-close.webp" type="image/webp"><img src="assets/img/game-raise-close.jpg" alt="Raise and Close game home screen: Sell it. Raise it. Own the room. Worlds for sales, capital and speaking" width="1200" height="750" loading="lazy" decoding="async"></picture><figcaption>Raise &amp; Close &middot; sales, capital and speaking</figcaption></figure>
+      <figure class="apps-art"><picture><source srcset="assets/img/game-communication-skills.webp" type="image/webp"><img src="assets/img/game-communication-skills.jpg" alt="Communication Skills Game level one, The Vent Session: four answers to choose from when a friend vents about a lost promotion" width="1200" height="750" loading="lazy" decoding="async"></picture><figcaption>Communication Skills Game</figcaption></figure>
     </div>
     <div class="apps-grid reveal">
       <div class="appcard"><h3>1 &middot; Simple App</h3><div class="price">$1,500 &ndash; $2,500</div><p>Landing page + one tool, calculator, quiz or form. 3&ndash;5 screens. No login, no payments. Live in 7&ndash;10 days.</p></div>
