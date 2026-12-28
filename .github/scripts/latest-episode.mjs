@@ -9,13 +9,21 @@
 // To stay safe if YouTube ever reorders the page, it only moves to an episode it has
 // never seen in the playlist before. If nothing can be read, the page is left as it is.
 //
-// Test switches: FEED_FILE or PAGE_FILE read a saved copy instead of YouTube;
+// It also keeps the "Everything new on the channel" grid on the channel's six newest
+// uploads, read from the channel's feed (with dates), or its Videos tab if the feed fails.
+//
+// Test switches: FEED_FILE or PAGE_FILE read a saved copy instead of YouTube
+// (CHANNEL_FEED_FILE or CHANNEL_PAGE_FILE for the channel grid);
 // DRY_RUN=1 prints what it found and writes nothing.
 import { readFile, writeFile } from 'node:fs/promises';
 
 export const PLAYLIST = 'PL4uqgc36_GwneqTIEeBaUOeS9V9-GT8d5';
 const FEED = `https://www.youtube.com/feeds/videos.xml?playlist_id=${PLAYLIST}`;
 const LIST_PAGE = `https://www.youtube.com/playlist?list=${PLAYLIST}`;
+export const CHANNEL = 'UCeSMZ3FCAj6o779u-AHVpQg';
+const CHANNEL_FEED = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL}`;
+const CHANNEL_PAGE = `https://www.youtube.com/channel/${CHANNEL}/videos`;
+const SHOW = 6;
 const PAGE = process.env.PAGE || 'index.html';
 const DATA = process.env.DATA || 'assets/data/latest-episode.json';
 const DRY = !!process.env.DRY_RUN;
@@ -53,6 +61,7 @@ export function parsePage(html) {
     if (!o || typeof o !== 'object') return;
     if (Array.isArray(o)) { o.forEach(walk); return; }
     if (o.playlistVideoRenderer) { const r = o.playlistVideoRenderer; if (r.isPlayable !== false) add(r.videoId, text(r.title)); return; }
+    if (o.videoRenderer) { const r = o.videoRenderer; add(r.videoId, text(r.title)); return; }
     if (o.playlistPanelVideoRenderer) { const r = o.playlistPanelVideoRenderer; add(r.videoId, text(r.title)); return; }
     if (o.lockupViewModel) {
       const r = o.lockupViewModel;
@@ -117,7 +126,7 @@ async function readList() {
   return { from: 'playlist page', videos: html ? parsePage(html) : [] };
 }
 
-async function main() {
+async function updateEpisode() {
   const state = JSON.parse(await readFile(DATA, 'utf8').catch(() => '{}'));
   const { from, videos } = await readList();
   console.log(`Read ${videos.length} episodes from the ${from}.`);
@@ -140,8 +149,55 @@ async function main() {
   const html = await readFile(PAGE, 'utf8');
   const re = /<!-- latest-episode:start -->[\s\S]*?<!-- latest-episode:end -->/;
   if (!re.test(html)) throw new Error('latest-episode markers missing in ' + PAGE);
-  await writeFile(PAGE, html.replace(re, block(v)));
+  await writeFile(PAGE, html.replace(re, () => block(v)));
   await writeFile(DATA, JSON.stringify({ id: v.id, title: v.title, published: v.published, seen, seenCount: seen.length }, null, 2) + '\n');
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+
+export function grid(videos) {
+  const cards = videos.slice(0, SHOW).map((v) => {
+    const t = esc(v.title);
+    const when = v.published ? `<span>${day(v.published)}</span>` : '';
+    return `        <a class="thumb" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><span class="thumb-img" style="background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')" aria-hidden="true"></span><span class="thumb-body"><b>${t}</b>${when}</span></a>`;
+  }).join('\n');
+  return `<!-- channel-new:start -->
+      <div class="thumbs channel-grid">
+${cards}
+      </div>
+      <!-- channel-new:end -->`;
+}
+
+async function readUploads() {
+  if (process.env.CHANNEL_FEED_FILE) return { from: 'channel feed file', videos: parseFeed(await readFile(process.env.CHANNEL_FEED_FILE, 'utf8')) };
+  if (process.env.CHANNEL_PAGE_FILE) return { from: 'channel page file', videos: parsePage(await readFile(process.env.CHANNEL_PAGE_FILE, 'utf8')) };
+  if (process.env.FEED_FILE || process.env.PAGE_FILE) return { from: 'nothing (test run)', videos: [] };
+  const xml = await get(CHANNEL_FEED, 3);
+  const fromFeed = xml ? parseFeed(xml) : [];
+  if (fromFeed.length) return { from: 'channel feed', videos: fromFeed };
+  const html = await get(CHANNEL_PAGE, 2);
+  return { from: 'channel Videos tab', videos: html ? parsePage(html) : [] };
+}
+
+async function updateChannelGrid() {
+  const { from, videos } = await readUploads();
+  console.log(`Channel grid: read ${videos.length} uploads from the ${from}.`);
+  videos.slice(0, SHOW).forEach((v, i) => console.log(`  ${i + 1}. ${v.id} ${v.title}${v.published ? ' (' + v.published + ')' : ''}`));
+  if (!videos.length) { console.log('Channel grid left as it is.'); return; }
+  const html = await readFile(PAGE, 'utf8');
+  const re = /<!-- channel-new:start -->[\s\S]*?<!-- channel-new:end -->/;
+  if (!re.test(html)) { console.log('channel-new markers missing; grid skipped.'); return; }
+  const next = html.replace(re, () => grid(videos));
+  if (next === html) { console.log('Channel grid already current.'); return; }
+  if (DRY) { console.log('Channel grid would change (dry run).'); return; }
+  await writeFile(PAGE, next);
+  console.log('Channel grid updated.');
+}
+
+async function main() {
+  await updateEpisode();
+  await updateChannelGrid();
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e); process.exit(1); });

@@ -182,6 +182,11 @@
   .feature h3 { font-family:var(--serif); font-size:20px; }
   .feature p { color:var(--muted); font-size:14px; margin-top:4px; }
   .feature + .feature { margin-top:20px; }
+  .channel-new { margin-top:28px; }
+  .channel-head h3 { font-family:var(--serif); font-size:22px; }
+  .channel-head p { color:var(--muted); font-size:14px; margin-top:4px; }
+  .channel-grid:empty { display:none; }
+  .channel-more { margin-top:16px; }
   .thumbs { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:20px; }
   .thumb { display:flex; flex-direction:column; text-decoration:none; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; transition:border-color .2s ease, transform .2s ease; }
   .thumb:hover { border-color:var(--gold); transform:translateY(-2px); }
@@ -492,9 +497,12 @@
       <div class="f-body"><span class="f-kicker">Newest episode</span><h3>FBA Business: Who Speaks for Us &mdash; Full Episode</h3><p>Straight from the podcast. This spot moves to each new episode on its own.</p></div>
     </div>
     <!-- latest-episode:end -->
-    <div class="feature reveal">
-      <iframe class="player" src="https://www.youtube.com/embed/videoseries?list=UUeSMZ3FCAj6o779u-AHVpQg" title="The Latest — straight from the channel" allowfullscreen loading="lazy"></iframe>
-      <div class="f-body"><h3>Everything new on the channel</h3><p>Every Tooo Much Moxie upload, newest first: episodes, clips and music videos.</p></div>
+    <div class="channel-new reveal">
+      <div class="channel-head"><h3>Everything new on the channel</h3><p>The six newest Tooo Much Moxie uploads, newest first: episodes, clips and music videos. This updates itself from the channel every 30 minutes.</p></div>
+      <!-- channel-new:start -->
+      <div class="thumbs channel-grid"></div>
+      <!-- channel-new:end -->
+      <p class="channel-more"><a class="btn ghost" href="https://www.youtube.com/channel/UCeSMZ3FCAj6o779u-AHVpQg/videos" target="_blank" rel="noopener">See every upload on YouTube</a></p>
     </div>
   </section>
 

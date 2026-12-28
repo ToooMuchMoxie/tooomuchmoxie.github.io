@@ -1,6 +1,7 @@
 name: Latest episode
 
-# Every 30 minutes, check the YouTube Podcast playlist for a new episode
+# Every 30 minutes, check the YouTube Podcast playlist for a new episode,
+# refresh the six newest channel uploads,
 # and point the Latest Episode spot on the home page at it.
 on:
   schedule:
